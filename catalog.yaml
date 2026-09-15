@@ -1,0 +1,5 @@
+# Flat catalog for `pctl market search`. Keep in sync with plugins/<id>/index.yaml.
+plugins:
+  - id: svc-plugin-echo
+    title: Echo
+    desc: Minimal example plugin that echoes the caller identity.

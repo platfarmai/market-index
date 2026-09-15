@@ -1,0 +1,27 @@
+id: svc-plugin-echo
+title: Echo
+desc: Minimal example plugin that echoes the caller identity.
+versions:
+  - version: 0.1.0
+    image: ghcr.io/platfarmai/plugin-echo
+    digest: sha256:PLACEHOLDER_REPLACE_WITH_REAL_DIGEST
+    published: 2026-09-15
+    manifest:
+      manifest: v1
+      id: svc-plugin-echo
+      version: 0.1.0
+      trust: third-party
+      mount:
+        path: /api/echo
+        strip_path: false
+        public_routes:
+          - GET /public/*
+      auth:
+        required: true
+      permissions:
+        needs_identity: true
+      limits:
+        rate_per_minute: 60
+      runtime:
+        port: 8080
+        health: /healthz
