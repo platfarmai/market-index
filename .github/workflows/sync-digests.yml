@@ -1,0 +1,36 @@
+name: Sync GHCR Image Digests
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "15 */6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    name: Pin Latest Public GHCR sha256 Digests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - run: npm install --no-audit --no-fund
+      - run: npm run sync-digests
+      - run: npm run validate
+
+      - name: Commit updated digests if changed
+        run: |
+          if [ -n "$(git status --porcelain plugins/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add plugins/
+            git commit -m "chore(digests): lock resolved GHCR sha256 image digests"
+            git push origin HEAD:main
+          else
+            echo "No digest changes detected."
+          fi

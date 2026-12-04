@@ -1,0 +1,22 @@
+{
+  "name": "platfarm-market-portal",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/build-market.mjs --validate-only",
+    "sync-digests": "node scripts/build-market.mjs --sync-digests",
+    "predev": "node scripts/build-market.mjs",
+    "dev": "vite",
+    "prebuild": "node scripts/build-market.mjs",
+    "build": "vite build && node scripts/build-market.mjs --copy-static",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "vite": "^6.0.7",
+    "yaml": "^2.7.0"
+  }
+}

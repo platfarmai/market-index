@@ -1,0 +1,64 @@
+id: svc-gitpulse
+title: 研发效能与代码脉搏 (GitPulse)
+desc: 定时轮询 GitHub 仓库提交、自动校验 Commit 规范、关联 Issue 修复前置周期（Lead Time），并生成 AI 中文研发日报/周报。
+category: 研发效能
+icon: git-branch
+author: PlatFarm Official
+license: Apache-2.0
+repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-gitpulse
+git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-gitpulse"
+tags:
+  - github
+  - devops
+  - commit
+  - ai-digest
+  - lead-time
+  - engineering
+highlights:
+  - "无侵入仓库接入：按仓库配置 GitHub Token 与分支，后台定时增量拉取提交元数据与文件变更"
+  - "提交规范与质量透视：内置 Conventional Commits 规则检查，支持接入大模型自动生成中文工程日报/周报"
+  - "缺陷修复周期闭环：Issue 提单自动匹配关联修复 Commit，精准计算研发响应与交付 Lead Time"
+versions:
+  - version: 0.1.0
+    image: ghcr.io/platfarmai/svc-gitpulse
+    digest: auto
+    published: "2026-12-04"
+    manifest:
+      manifest: v1
+      id: svc-gitpulse
+      version: 0.1.0
+      lang: go
+      mount:
+        path: /api/gitpulse
+        strip_path: false
+        public_routes:
+          - GET /console/*
+      auth:
+        required: true
+        accept_service_tokens: []
+      permissions:
+        needs_identity: true
+        egress:
+          - api.github.com
+          - api.anthropic.com
+      limits:
+        rate_per_minute: 120
+      admin_ui:
+        path: /console
+        embed: true
+        title: GitPulse
+      runtime:
+        port: 8080
+        health: /healthz
+        env:
+          - DATABASE_URL
+          - GITPULSE_DATABASE_URL
+          - GITHUB_TOKEN
+          - ANTHROPIC_API_KEY
+          - ANTHROPIC_BASE_URL
+          - GITPULSE_AI_MODEL
+          - GITPULSE_POLL_MINUTES
+      data:
+        database: pf_svc_gitpulse
+      test:
+        command: /contract-test

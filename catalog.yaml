@@ -1,5 +1,60 @@
-# Flat catalog for `pctl market search`. Keep in sync with plugins/<id>/index.yaml.
+# Official PlatFarm Plugin Marketplace Catalog
+# Consumed by:
+#   1. Static Marketplace Web Portal (https://platfarmai.github.io/market-index/)
+#   2. `pctl market search / info / install`
+#   3. PlatFarm Admin Console -> Marketplace Tab
+
 plugins:
+  - id: svc-pay
+    title: 多渠道收付中心 (PayHub)
+    desc: 统一封装 Stripe、PayPal、微信支付 v3、支付宝、彩虹易支付与零配置沙箱收银台，专注收款、原路退款、打款转账与主动查单。
+    category: 支付与商业化
+    icon: credit-card
+    tags: [stripe, paypal, wxpay, alipay, epay, payment, refund, payout]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-pay
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-pay"
+
+  - id: svc-cms
+    title: 成员制内容管理 (CMS)
+    desc: 内置 admin / editor / author 三级角色矩阵与草稿→提审→发布→归档状态流转，支持公开内容读取与同源管理台免登嵌入。
+    category: 内容与门户
+    icon: file-text
+    tags: [cms, content, rbac, editorial, portal, blog]
+    repo: https://github.com/platfarmai/platfarm-cms
+    git_install: "git clone https://github.com/platfarmai/platfarm-cms.git && pctl install ./platfarm-cms"
+
+  - id: svc-gitpulse
+    title: 研发效能与代码脉搏 (GitPulse)
+    desc: 定时轮询 GitHub 仓库提交、自动校验 Commit 规范、关联 Issue 修复前置周期（Lead Time），并生成 AI 中文研发日报/周报。
+    category: 研发效能
+    icon: git-branch
+    tags: [github, devops, commit, ai-digest, lead-time, engineering]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-gitpulse
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-gitpulse"
+
+  - id: svc-vision
+    title: 智能视频监控中心 (Vision NVR)
+    desc: 支持局域网 ONVIF/RTSP 摄像机自动发现接入、FFmpeg 分片录制、HLS 实时低延迟预览、移动侦测告警与 S3/MinIO 云端归档。
+    category: 物联与安防
+    icon: video
+    tags: [onvif, rtsp, ffmpeg, hls, camera, iot, minio, nvr]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-vision
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-vision"
+
+  - id: svc-ads
+    title: 多站点增长归因与投放 (Ads & Telemetry)
+    desc: 轻量级前端埋点采集、跨页面漏斗转化、购买事件归因、时序报表与多站点商业广告位管理插件。
+    category: 营销与增长
+    icon: bar-chart
+    tags: [analytics, attribution, funnel, telemetry, ads, growth]
+    repo: https://github.com/platfarmai/demos/blob/main/graduated/README.md
+    git_install: "pctl market info svc-ads"
+
   - id: svc-plugin-echo
-    title: Echo
-    desc: Minimal example plugin that echoes the caller identity.
+    title: 最小沙箱插件样板 (Echo Starter)
+    desc: 零外部依赖的官方第三方插件参考脚手架，演示网络隔离沙箱、网关身份透传与三件套契约测试。
+    category: 开发模板
+    icon: terminal
+    tags: [starter, template, sandbox, example, sdk]
+    repo: https://github.com/platfarmai/platfarm
+    git_install: "pctl new svc-my-plugin --lang go"
