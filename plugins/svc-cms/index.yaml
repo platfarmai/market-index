@@ -6,7 +6,7 @@ icon: file-text
 author: PlatFarm Official
 license: Apache-2.0
 repo: https://github.com/platfarmai/platfarm-cms
-git_install: "git clone https://github.com/platfarmai/platfarm-cms.git && pctl install ./platfarm-cms"
+git_install: git clone https://github.com/platfarmai/platfarm-cms.git && pctl install ./platfarm-cms
 tags:
   - cms
   - content
@@ -15,14 +15,14 @@ tags:
   - portal
   - blog
 highlights:
-  - "标准 L3 业务权限样板：完整示范 admin / editor / author 角色词汇表与 platform-admin 自动引导"
-  - "严谨编审工作流：draft → in_review → published → archived 状态机，未发布草稿绝不泄露到公开接口"
-  - "同源免登工作台：内置 /api/cms/console 可视化管理后台，无缝嵌入 PlatFarm 控制台壳"
+  - 标准 L3 业务权限样板：完整示范 admin / editor / author 角色词汇表与 platform-admin 自动引导
+  - 严谨编审工作流：draft → in_review → published → archived 状态机，未发布草稿绝不泄露到公开接口
+  - 同源免登工作台：内置 /api/cms/console 可视化管理后台，无缝嵌入 PlatFarm 控制台壳
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-cms
-    digest: auto
-    published: "2026-12-04"
+    digest: sha256:6744ace4f5f0813ac83e200ebfe2e1f8538c26be8cdbfa065e5c87a4f1a43fb8
+    published: 2026-12-04
     manifest:
       manifest: v1
       id: svc-cms
@@ -42,13 +42,17 @@ versions:
         rate_per_minute: 120
       roles:
         vocabulary:
-          - { name: admin, desc: 管理团队成员与全部内容生命周期 }
-          - { name: editor, desc: 审核、编辑与发布全站内容 }
-          - { name: author, desc: 创建并维护本人草稿与提审 }
+          - name: admin
+            desc: 管理团队成员与全部内容生命周期
+          - name: editor
+            desc: 审核、编辑与发布全站内容
+          - name: author
+            desc: 创建并维护本人草稿与提审
         bootstrap: platform-admin=admin
       exposes:
         scopes:
-          - { name: read, desc: 读取已发布内容 }
+          - name: read
+            desc: 读取已发布内容
       admin_ui:
         path: /console
         embed: true

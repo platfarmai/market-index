@@ -6,7 +6,7 @@ icon: shield
 author: PlatFarm Official
 license: Apache-2.0
 repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-crypto
-git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-crypto"
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-crypto
 tags:
   - encryption
   - ecdh
@@ -16,15 +16,15 @@ tags:
   - security
   - tunnel
 highlights:
-  - "零改业务代码全密文隧道：客户端将真实 method/path/body 整包加密发往 POST /api/crypto/tunnel，抓包工具看不见目标路由与任何明文参数"
-  - "100% 浏览器原生 WebCrypto 兼容：采用标准 ECDH P-256 + HKDF-SHA256 + AES-256-GCM，前端无需安装任何第三方 JS 加密库"
-  - "集群级防重放与无感轮换：时间戳窗口 + 数据库原子 Nonce 去重拦截重放包；主密钥轮换自动保留 retiring 宽限态不断连"
-  - "内置在线 WebCrypto 联调沙箱与 Go 直连中间件 SDK (sdk/go/pfcrypto)"
+  - 零改业务代码全密文隧道：客户端将真实 method/path/body 整包加密发往 POST /api/crypto/tunnel，抓包工具看不见目标路由与任何明文参数
+  - 100% 浏览器原生 WebCrypto 兼容：采用标准 ECDH P-256 + HKDF-SHA256 + AES-256-GCM，前端无需安装任何第三方 JS 加密库
+  - 集群级防重放与无感轮换：时间戳窗口 + 数据库原子 Nonce 去重拦截重放包；主密钥轮换自动保留 retiring 宽限态不断连
+  - 内置在线 WebCrypto 联调沙箱与 Go 直连中间件 SDK (sdk/go/pfcrypto)
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-crypto
-    digest: auto
-    published: "2026-12-05"
+    digest: sha256:b0a642dff7fd9bd54ccbde4c3b46f2b020baacf9fdeb9ebd1c7d753bef12da31
+    published: 2026-12-05
     manifest:
       manifest: v1
       id: svc-crypto
@@ -47,11 +47,13 @@ versions:
         rate_per_minute: 1200
       roles:
         vocabulary:
-          - { name: admin, desc: 管理非对称密钥轮换、加密接入通道与允许转发路径策略 }
+          - name: admin
+            desc: 管理非对称密钥轮换、加密接入通道与允许转发路径策略
         bootstrap: platform-admin=admin
       exposes:
         scopes:
-          - { name: crypto.tunnel, desc: 通过加密隧道调用受保护 API }
+          - name: crypto.tunnel
+            desc: 通过加密隧道调用受保护 API
       admin_ui:
         path: /console
         embed: true

@@ -6,7 +6,7 @@ icon: git-branch
 author: PlatFarm Official
 license: Apache-2.0
 repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-gitpulse
-git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-gitpulse"
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-gitpulse
 tags:
   - github
   - devops
@@ -15,14 +15,14 @@ tags:
   - lead-time
   - engineering
 highlights:
-  - "无侵入仓库接入：按仓库配置 GitHub Token 与分支，后台定时增量拉取提交元数据与文件变更"
-  - "提交规范与质量透视：内置 Conventional Commits 规则检查，支持接入大模型自动生成中文工程日报/周报"
-  - "缺陷修复周期闭环：Issue 提单自动匹配关联修复 Commit，精准计算研发响应与交付 Lead Time"
+  - 无侵入仓库接入：按仓库配置 GitHub Token 与分支，后台定时增量拉取提交元数据与文件变更
+  - 提交规范与质量透视：内置 Conventional Commits 规则检查，支持接入大模型自动生成中文工程日报/周报
+  - 缺陷修复周期闭环：Issue 提单自动匹配关联修复 Commit，精准计算研发响应与交付 Lead Time
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-gitpulse
-    digest: auto
-    published: "2026-12-04"
+    digest: sha256:134754ce605088ccfc8c888e5758ad46bdbe68fa597252926f194acb72c66a9e
+    published: 2026-12-04
     manifest:
       manifest: v1
       id: svc-gitpulse
