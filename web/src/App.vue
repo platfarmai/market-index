@@ -319,6 +319,17 @@ const selectedReadmeHtml = computed(() =>
                     <line x1="2" y1="10" x2="22" y2="10" />
                   </svg>
                   <svg
+                    v-else-if="p.icon === 'shield'"
+                    width="21"
+                    height="21"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg>
+                  <svg
                     v-else-if="p.icon === 'file-text'"
                     width="21"
                     height="21"

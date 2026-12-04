@@ -14,6 +14,15 @@ plugins:
     repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-pay
     git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-pay"
 
+  - id: svc-crypto
+    title: 双向接口加密与防重放隧道 (CryptoShield)
+    desc: 基于 ECDH P-256 / PSK + HKDF-SHA256 + AES-256-GCM 的全密文 API 代理隧道与密钥轮换中心，防抓包逆向、防重放攻击，目标业务服务零改代码。
+    category: 安全与风控
+    icon: shield
+    tags: [encryption, ecdh, aes-gcm, anti-replay, webcrypto, security, tunnel]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-crypto
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-crypto"
+
   - id: svc-cms
     title: 成员制内容管理 (CMS)
     desc: 内置 admin / editor / author 三级角色矩阵与草稿→提审→发布→归档状态流转，支持公开内容读取与同源管理台免登嵌入。
