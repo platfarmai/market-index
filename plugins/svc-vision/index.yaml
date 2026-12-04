@@ -1,0 +1,66 @@
+id: svc-vision
+title: 智能视频监控中心 (Vision NVR)
+desc: 支持局域网 ONVIF/RTSP 摄像机自动发现接入、FFmpeg 分片录制、HLS 实时低延迟预览、移动侦测告警与 S3/MinIO 云端归档。
+category: 物联与安防
+icon: video
+author: PlatFarm Official
+license: Apache-2.0
+repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-vision
+git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-vision"
+tags:
+  - onvif
+  - rtsp
+  - ffmpeg
+  - hls
+  - camera
+  - iot
+  - minio
+  - nvr
+highlights:
+  - "标准协议即插即用：支持指定网段（VISION_SCAN_CIDRS）ONVIF 摄像机扫描发现与标准 RTSP 流接入"
+  - "实时流与录像归档分离：容器内置 FFmpeg 实时转封装 HLS 低延迟预览，历史切片自动持久化至 MinIO / S3 对象存储"
+  - "短时签名媒体鉴权：/media/* 采用独立短效签名 Token 放行流媒体播放器，兼顾高性能播放与防盗链安全"
+versions:
+  - version: 0.1.0
+    image: ghcr.io/platfarmai/svc-vision
+    digest: auto
+    published: "2026-12-04"
+    manifest:
+      manifest: v1
+      id: svc-vision
+      version: 0.1.0
+      lang: go
+      mount:
+        path: /api/vision
+        strip_path: false
+        public_routes:
+          - GET /public/*
+          - GET /console/*
+          - GET /media/*
+      auth:
+        required: true
+        accept_service_tokens: []
+      permissions:
+        needs_identity: true
+      limits:
+        rate_per_minute: 1200
+      admin_ui:
+        path: /console
+        embed: true
+        title: 视频监控
+      runtime:
+        port: 8080
+        health: /healthz
+        env:
+          - DATABASE_URL
+          - VISION_DATABASE_URL
+          - VISION_MEDIA_SECRET
+          - VISION_S3_BUCKET
+          - VISION_SCAN_CIDRS
+          - S3_ENDPOINT
+          - S3_ACCESS_KEY
+          - S3_SECRET_KEY
+      data:
+        database: pf_svc_vision
+      test:
+        command: /contract-test

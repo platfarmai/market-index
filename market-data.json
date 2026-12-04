@@ -1,0 +1,793 @@
+{
+  "generatedAt": "2026-12-04T17:55:21.021Z",
+  "pluginCount": 7,
+  "categories": [
+    "支付与商业化",
+    "安全与风控",
+    "内容与门户",
+    "研发效能",
+    "物联与安防",
+    "营销与增长",
+    "开发模板"
+  ],
+  "plugins": [
+    {
+      "id": "svc-pay",
+      "title": "多渠道收付中心 (PayHub)",
+      "desc": "统一封装 Stripe、PayPal、微信支付 v3、支付宝、彩虹易支付与零配置沙箱收银台，专注收款、原路退款、打款转账与主动查单。",
+      "category": "支付与商业化",
+      "icon": "credit-card",
+      "author": "PlatFarm Official",
+      "license": "Apache-2.0",
+      "repo": "https://github.com/platfarmai/demos/tree/main/incubating/svc-pay",
+      "gitInstall": "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-pay",
+      "tags": [
+        "stripe",
+        "paypal",
+        "wxpay",
+        "alipay",
+        "epay",
+        "payment",
+        "refund",
+        "transfer"
+      ],
+      "highlights": [
+        "6 大渠道开箱即用：Stripe Checkout/Connect、PayPal Orders v2/Payouts、微信支付 v3 直连、支付宝开放平台直连、彩虹易支付与零配置沙箱",
+        "4 大核心原语闭环：幂等收款下单、FOR UPDATE 防超退两阶段原路退款、单笔打款转账、上游主动查单自愈",
+        "多机无状态安全：AES-256-GCM 渠道密钥加密落库（PostgreSQL 集群主密钥自举），国内直连与海外代理自动分流",
+        "开放平台就绪：内置 9 条细粒度 OpenAPI 路由与 Scope，支持外部系统通过 open-gateway 安全接入"
+      ],
+      "latestVersion": "0.1.0",
+      "published": "2026-12-04",
+      "image": "ghcr.io/platfarmai/svc-pay",
+      "digest": "auto",
+      "mountPath": "/api/pay",
+      "permissionTier": "orange",
+      "hasAdminUI": true,
+      "adminUITitle": "收付中心",
+      "openAPICount": 9,
+      "manifest": {
+        "manifest": "v1",
+        "id": "svc-pay",
+        "version": "0.1.0",
+        "lang": "go",
+        "mount": {
+          "path": "/api/pay",
+          "strip_path": false,
+          "public_routes": [
+            "POST /notify/*",
+            "GET /checkout/*",
+            "POST /checkout/*"
+          ]
+        },
+        "auth": {
+          "required": true,
+          "accept_service_tokens": [
+            "*"
+          ]
+        },
+        "permissions": {
+          "needs_identity": true,
+          "calls": [
+            "svc-billing:charge",
+            "svc-audit:write"
+          ],
+          "egress": [
+            "api.stripe.com",
+            "api-m.paypal.com",
+            "api-m.sandbox.paypal.com",
+            "api.mch.weixin.qq.com",
+            "openapi.alipay.com",
+            "openapi-sandbox.dl.alipaydev.com"
+          ]
+        },
+        "limits": {
+          "rate_per_minute": 600
+        },
+        "roles": {
+          "vocabulary": [
+            {
+              "name": "admin",
+              "desc": "配置收付渠道密钥、发起转账打款与原路退款"
+            },
+            {
+              "name": "operator",
+              "desc": "查看订单流水、主动向上游查单同步与常规退款"
+            }
+          ],
+          "bootstrap": "platform-admin=admin"
+        },
+        "exposes": {
+          "scopes": [
+            {
+              "name": "pay.order.write",
+              "desc": "创建或关闭收款订单"
+            },
+            {
+              "name": "pay.order.read",
+              "desc": "查询收款单、退款单、转账单与汇总"
+            },
+            {
+              "name": "pay.refund.write",
+              "desc": "发起原路全额或部分退款"
+            },
+            {
+              "name": "pay.transfer.write",
+              "desc": "发起商家转账/单笔打款"
+            }
+          ]
+        },
+        "open_api": [
+          {
+            "route": "POST /api/pay/v1/orders",
+            "scope": "pay.order.write"
+          },
+          {
+            "route": "GET /api/pay/v1/orders/*",
+            "scope": "pay.order.read"
+          },
+          {
+            "route": "POST /api/pay/v1/orders/*/close",
+            "scope": "pay.order.write"
+          },
+          {
+            "route": "POST /api/pay/v1/orders/*/sync",
+            "scope": "pay.order.read"
+          },
+          {
+            "route": "POST /api/pay/v1/refunds",
+            "scope": "pay.refund.write"
+          },
+          {
+            "route": "GET /api/pay/v1/refunds/*",
+            "scope": "pay.order.read"
+          },
+          {
+            "route": "POST /api/pay/v1/transfers",
+            "scope": "pay.transfer.write"
+          },
+          {
+            "route": "GET /api/pay/v1/transfers/*",
+            "scope": "pay.order.read"
+          },
+          {
+            "route": "GET /api/pay/v1/summary",
+            "scope": "pay.order.read"
+          }
+        ],
+        "admin_ui": {
+          "path": "/console",
+          "embed": true,
+          "title": "收付中心"
+        },
+        "runtime": {
+          "port": 8080,
+          "health": "/healthz",
+          "env": [
+            "DATABASE_URL",
+            "PAY_DATABASE_URL",
+            "PAY_SECRET_KEY",
+            "PAY_PUBLIC_BASE"
+          ]
+        },
+        "data": {
+          "database": "pf_svc_pay"
+        },
+        "test": {
+          "command": "/contract-test"
+        }
+      },
+      "manifestYAML": "manifest: v1\nid: svc-pay\nversion: 0.1.0\nlang: go\nmount:\n  path: /api/pay\n  strip_path: false\n  public_routes:\n    - POST /notify/*\n    - GET /checkout/*\n    - POST /checkout/*\nauth:\n  required: true\n  accept_service_tokens:\n    - \"*\"\npermissions:\n  needs_identity: true\n  calls:\n    - svc-billing:charge\n    - svc-audit:write\n  egress:\n    - api.stripe.com\n    - api-m.paypal.com\n    - api-m.sandbox.paypal.com\n    - api.mch.weixin.qq.com\n    - openapi.alipay.com\n    - openapi-sandbox.dl.alipaydev.com\nlimits:\n  rate_per_minute: 600\nroles:\n  vocabulary:\n    - name: admin\n      desc: 配置收付渠道密钥、发起转账打款与原路退款\n    - name: operator\n      desc: 查看订单流水、主动向上游查单同步与常规退款\n  bootstrap: platform-admin=admin\nexposes:\n  scopes:\n    - name: pay.order.write\n      desc: 创建或关闭收款订单\n    - name: pay.order.read\n      desc: 查询收款单、退款单、转账单与汇总\n    - name: pay.refund.write\n      desc: 发起原路全额或部分退款\n    - name: pay.transfer.write\n      desc: 发起商家转账/单笔打款\nopen_api:\n  - route: POST /api/pay/v1/orders\n    scope: pay.order.write\n  - route: GET /api/pay/v1/orders/*\n    scope: pay.order.read\n  - route: POST /api/pay/v1/orders/*/close\n    scope: pay.order.write\n  - route: POST /api/pay/v1/orders/*/sync\n    scope: pay.order.read\n  - route: POST /api/pay/v1/refunds\n    scope: pay.refund.write\n  - route: GET /api/pay/v1/refunds/*\n    scope: pay.order.read\n  - route: POST /api/pay/v1/transfers\n    scope: pay.transfer.write\n  - route: GET /api/pay/v1/transfers/*\n    scope: pay.order.read\n  - route: GET /api/pay/v1/summary\n    scope: pay.order.read\nadmin_ui:\n  path: /console\n  embed: true\n  title: 收付中心\nruntime:\n  port: 8080\n  health: /healthz\n  env:\n    - DATABASE_URL\n    - PAY_DATABASE_URL\n    - PAY_SECRET_KEY\n    - PAY_PUBLIC_BASE\ndata:\n  database: pf_svc_pay\ntest:\n  command: /contract-test\n",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "published": "2026-12-04",
+          "image": "ghcr.io/platfarmai/svc-pay",
+          "digest": "auto",
+          "permissionTier": "orange"
+        }
+      ],
+      "readme": "# 多渠道收付中心 (`svc-pay`)\n\n剥离传统支付中台沉重的代理商返佣、特约子商户进件与复杂分账包袱，专注于 **收款（Collect）、原路退款（Refund）、打款转账（Transfer/Payout）、主动查单汇总（Query/Sync）** 四大高频核心原语。\n\n## 支持渠道矩阵\n\n| 渠道 (`ifCode`) | 收款方式 | 原路退款 | 打款转账 | 异步回调安全 |\n| :--- | :--- | :--- | :--- | :--- |\n| **`stripe`** | Checkout Sessions 多币种收银页 | 支持全额/多次部分退 | Stripe Connect Transfers / Payouts | `Stripe-Signature` HMAC-SHA256 + 300s 防重放 |\n| **`paypal`** | Orders v2 + 授权后自动 Capture | Captures Refund | Payouts v1 邮箱/PayPal ID 打款 | 上游 Orders v2 二次核验 |\n| **`wxpay`** | 微信支付直连 v3 (`native` / `h5` / `jsapi`) | 国内原路退款 v3 | 商家转账到零钱 v3 | `AEAD_AES_256_GCM` 解密 + 平台公钥验签 |\n| **`alipay`** | 当面付扫码 / 电脑网站 / 手机网站直连 | `alipay.trade.refund` | `alipay.fund.trans.uni.transfer` | 支付宝公钥 RSA2 验签 |\n| **`epay`** | 彩虹易支付通用协议透传 | — | — | MD5 参数字典序签名核验 |\n| **`sandbox`** | 内置托管模拟收银页 (`/api/pay/checkout/:orderNo`) | 即时模拟成功 | 即时模拟成功 | 零外部配置开发联调 |\n\n## 核心 API 速览\n\n- `POST /api/pay/orders`（OpenAPI：`POST /api/pay/v1/orders`）— 幂等创建收款单并返回收银链接或二维码内容\n- `POST /api/pay/orders/:orderNo/sync` — 主动拉取上游渠道真实状态修复掉单\n- `POST /api/pay/refunds`（OpenAPI：`POST /api/pay/v1/refunds`）— 行锁防超退两阶段原路退款\n- `POST /api/pay/transfers`（OpenAPI：`POST /api/pay/v1/transfers`）— 幂等发起单笔打款转账\n- `GET /api/pay/summary` — 按币种统计净收款、已退金额与转账总额\n\n## 底座联动能力\n\n- **钱包自动入账**：下单时在 `metadata` 传入 `{\"billing_topup_subject\":\"tenant-1\"}`，回调成功自动调用 `svc-billing` 增加对应账户余额。\n- **合规审计**：渠道密钥变更、退款与打款操作自动异步上报 `svc-audit`。\n"
+    },
+    {
+      "id": "svc-crypto",
+      "title": "双向接口加密与防重放隧道 (CryptoShield)",
+      "desc": "基于 ECDH P-256 / PSK + HKDF-SHA256 + AES-256-GCM 的全密文 API 代理隧道与密钥轮换中心，防抓包逆向、防重放攻击，目标业务服务零改代码。",
+      "category": "安全与风控",
+      "icon": "shield",
+      "author": "PlatFarm Official",
+      "license": "Apache-2.0",
+      "repo": "https://github.com/platfarmai/demos/tree/main/incubating/svc-crypto",
+      "gitInstall": "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-crypto",
+      "tags": [
+        "encryption",
+        "ecdh",
+        "aes-gcm",
+        "anti-replay",
+        "webcrypto",
+        "security",
+        "tunnel"
+      ],
+      "highlights": [
+        "零改业务代码全密文隧道：客户端将真实 method/path/body 整包加密发往 POST /api/crypto/tunnel，抓包工具看不见目标路由与任何明文参数",
+        "100% 浏览器原生 WebCrypto 兼容：采用标准 ECDH P-256 + HKDF-SHA256 + AES-256-GCM，前端无需安装任何第三方 JS 加密库",
+        "集群级防重放与无感轮换：时间戳窗口 + 数据库原子 Nonce 去重拦截重放包；主密钥轮换自动保留 retiring 宽限态不断连",
+        "内置在线 WebCrypto 联调沙箱与 Go 直连中间件 SDK (sdk/go/pfcrypto)"
+      ],
+      "latestVersion": "0.1.0",
+      "published": "2026-12-05",
+      "image": "ghcr.io/platfarmai/svc-crypto",
+      "digest": "auto",
+      "mountPath": "/api/crypto",
+      "permissionTier": "yellow",
+      "hasAdminUI": true,
+      "adminUITitle": "接口加密",
+      "openAPICount": 0,
+      "manifest": {
+        "manifest": "v1",
+        "id": "svc-crypto",
+        "version": "0.1.0",
+        "lang": "go",
+        "mount": {
+          "path": "/api/crypto",
+          "strip_path": false,
+          "public_routes": [
+            "GET /public/*",
+            "POST /public/*",
+            "POST /tunnel"
+          ]
+        },
+        "auth": {
+          "required": true,
+          "accept_service_tokens": [
+            "*"
+          ]
+        },
+        "permissions": {
+          "needs_identity": true
+        },
+        "limits": {
+          "rate_per_minute": 1200
+        },
+        "roles": {
+          "vocabulary": [
+            {
+              "name": "admin",
+              "desc": "管理非对称密钥轮换、加密接入通道与允许转发路径策略"
+            }
+          ],
+          "bootstrap": "platform-admin=admin"
+        },
+        "exposes": {
+          "scopes": [
+            {
+              "name": "crypto.tunnel",
+              "desc": "通过加密隧道调用受保护 API"
+            }
+          ]
+        },
+        "admin_ui": {
+          "path": "/console",
+          "embed": true,
+          "title": "接口加密"
+        },
+        "runtime": {
+          "port": 8080,
+          "health": "/healthz",
+          "env": [
+            "DATABASE_URL",
+            "CRYPTO_DATABASE_URL",
+            "CRYPTO_SECRET_KEY",
+            "GATEWAY_URL"
+          ]
+        },
+        "data": {
+          "database": "pf_svc_crypto"
+        },
+        "test": {
+          "command": "/contract-test"
+        }
+      },
+      "manifestYAML": "manifest: v1\nid: svc-crypto\nversion: 0.1.0\nlang: go\nmount:\n  path: /api/crypto\n  strip_path: false\n  public_routes:\n    - GET /public/*\n    - POST /public/*\n    - POST /tunnel\nauth:\n  required: true\n  accept_service_tokens:\n    - \"*\"\npermissions:\n  needs_identity: true\nlimits:\n  rate_per_minute: 1200\nroles:\n  vocabulary:\n    - name: admin\n      desc: 管理非对称密钥轮换、加密接入通道与允许转发路径策略\n  bootstrap: platform-admin=admin\nexposes:\n  scopes:\n    - name: crypto.tunnel\n      desc: 通过加密隧道调用受保护 API\nadmin_ui:\n  path: /console\n  embed: true\n  title: 接口加密\nruntime:\n  port: 8080\n  health: /healthz\n  env:\n    - DATABASE_URL\n    - CRYPTO_DATABASE_URL\n    - CRYPTO_SECRET_KEY\n    - GATEWAY_URL\ndata:\n  database: pf_svc_crypto\ntest:\n  command: /contract-test\n",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "published": "2026-12-05",
+          "image": "ghcr.io/platfarmai/svc-crypto",
+          "digest": "auto",
+          "permissionTier": "yellow"
+        }
+      ],
+      "readme": "# 双向接口加密与防重放隧道 (`svc-crypto`)\n\n解决 Web H5、移动 App、小程序与高敏金融/AI 接口在公网传输时被抓包工具（Charles / Fiddler / 浏览器 Network）逆向窥探参数、篡改报文或重放攻击的安全插件。\n\n## 核心能力\n\n1. **零侵入全密文网关隧道（`POST /api/crypto/tunnel`）**\n   - 无需改动现有 Go / Python / Rust / PHP 业务服务任何一行代码。\n   - 客户端拉取 `GET /api/crypto/public/handshake` 的 P-256 公钥后，在本地生成临时密钥对派生一次性请求密钥与响应密钥，将真实请求路由（如 `/api/pay/orders`）、请求头与报文整体密封发送。\n   - 隧道解密后走网关内部转发，原样保留 Kong JWT 鉴权、RBAC 角色校验与限流保护。\n2. **双模协商（ECDH 前向安全 + PSK 预共享密钥）**\n   - 浏览器/H5 端直接使用系统原生 `window.crypto.subtle`（0 KB 外部依赖）；\n   - App / 服务端批处理支持配置通道专属 `PSK` 单次往返直连。\n3. **平滑密钥轮换 + 防重放**\n   - 一键轮换主密钥时，旧密钥自动进入 `retiring` 宽限期，在途客户端零感知切换；\n   - 强制校验时间戳偏移与全局唯一 `Nonce`，重放请求直接返回 `409 Conflict`。\n"
+    },
+    {
+      "id": "svc-cms",
+      "title": "成员制内容管理 (CMS)",
+      "desc": "内置 admin / editor / author 三级角色矩阵与草稿→提审→发布→归档状态流转，支持公开内容读取与同源管理台免登嵌入。",
+      "category": "内容与门户",
+      "icon": "file-text",
+      "author": "PlatFarm Official",
+      "license": "Apache-2.0",
+      "repo": "https://github.com/platfarmai/platfarm-cms",
+      "gitInstall": "git clone https://github.com/platfarmai/platfarm-cms.git && pctl install ./platfarm-cms",
+      "tags": [
+        "cms",
+        "content",
+        "rbac",
+        "editorial",
+        "portal",
+        "blog"
+      ],
+      "highlights": [
+        "标准 L3 业务权限样板：完整示范 admin / editor / author 角色词汇表与 platform-admin 自动引导",
+        "严谨编审工作流：draft → in_review → published → archived 状态机，未发布草稿绝不泄露到公开接口",
+        "同源免登工作台：内置 /api/cms/console 可视化管理后台，无缝嵌入 PlatFarm 控制台壳"
+      ],
+      "latestVersion": "0.1.0",
+      "published": "2026-12-04",
+      "image": "ghcr.io/platfarmai/svc-cms",
+      "digest": "auto",
+      "mountPath": "/api/cms",
+      "permissionTier": "yellow",
+      "hasAdminUI": true,
+      "adminUITitle": "CMS",
+      "openAPICount": 0,
+      "manifest": {
+        "manifest": "v1",
+        "id": "svc-cms",
+        "version": "0.1.0",
+        "lang": "go",
+        "mount": {
+          "path": "/api/cms",
+          "strip_path": false,
+          "public_routes": [
+            "GET /public/*"
+          ]
+        },
+        "auth": {
+          "required": true,
+          "accept_service_tokens": []
+        },
+        "permissions": {
+          "needs_identity": true
+        },
+        "limits": {
+          "rate_per_minute": 120
+        },
+        "roles": {
+          "vocabulary": [
+            {
+              "name": "admin",
+              "desc": "管理团队成员与全部内容生命周期"
+            },
+            {
+              "name": "editor",
+              "desc": "审核、编辑与发布全站内容"
+            },
+            {
+              "name": "author",
+              "desc": "创建并维护本人草稿与提审"
+            }
+          ],
+          "bootstrap": "platform-admin=admin"
+        },
+        "exposes": {
+          "scopes": [
+            {
+              "name": "read",
+              "desc": "读取已发布内容"
+            }
+          ]
+        },
+        "admin_ui": {
+          "path": "/console",
+          "embed": true,
+          "title": "CMS"
+        },
+        "runtime": {
+          "port": 8080,
+          "health": "/healthz",
+          "env": [
+            "DATABASE_URL"
+          ]
+        },
+        "data": {
+          "database": "pf_svc_cms"
+        },
+        "test": {
+          "command": "/contract-test"
+        }
+      },
+      "manifestYAML": "manifest: v1\nid: svc-cms\nversion: 0.1.0\nlang: go\nmount:\n  path: /api/cms\n  strip_path: false\n  public_routes:\n    - GET /public/*\nauth:\n  required: true\n  accept_service_tokens: []\npermissions:\n  needs_identity: true\nlimits:\n  rate_per_minute: 120\nroles:\n  vocabulary:\n    - name: admin\n      desc: 管理团队成员与全部内容生命周期\n    - name: editor\n      desc: 审核、编辑与发布全站内容\n    - name: author\n      desc: 创建并维护本人草稿与提审\n  bootstrap: platform-admin=admin\nexposes:\n  scopes:\n    - name: read\n      desc: 读取已发布内容\nadmin_ui:\n  path: /console\n  embed: true\n  title: CMS\nruntime:\n  port: 8080\n  health: /healthz\n  env:\n    - DATABASE_URL\ndata:\n  database: pf_svc_cms\ntest:\n  command: /contract-test\n",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "published": "2026-12-04",
+          "image": "ghcr.io/platfarmai/svc-cms",
+          "digest": "auto",
+          "permissionTier": "yellow"
+        }
+      ],
+      "readme": "# 成员制内容管理 (`svc-cms`)\n\nPlatFarm 官方毕业独立应用包（`platfarmai/platfarm-cms`），用于官网资讯、帮助中心、公告中心与多作者内容协作管理。\n\n## 角色与权限矩阵\n\n| 角色 | 创建草稿 | 编辑他人内容 | 审核发布 / 归档 | 邀请与管理成员 |\n| :--- | :---: | :---: | :---: | :---: |\n| **`author`** | ✅ | — | — | — |\n| **`editor`** | ✅ | ✅ | ✅ | — |\n| **`admin`** | ✅ | ✅ | ✅ | ✅ |\n\n## 主要接口\n\n- `GET /api/cms/public/contents` — 免认证获取全部已发布文章列表（供官网前端/SSR 直接拉取）\n- `GET /api/cms/public/contents/:id` — 免认证获取单篇已发布正文\n- `POST /api/cms/contents` — 新建草稿\n- `POST /api/cms/contents/:id/:action` — 执行状态流转（`submit` / `publish` / `archive`）\n- `GET /api/cms/console` — 嵌入式可视化编审后台\n"
+    },
+    {
+      "id": "svc-gitpulse",
+      "title": "研发效能与代码脉搏 (GitPulse)",
+      "desc": "定时轮询 GitHub 仓库提交、自动校验 Commit 规范、关联 Issue 修复前置周期（Lead Time），并生成 AI 中文研发日报/周报。",
+      "category": "研发效能",
+      "icon": "git-branch",
+      "author": "PlatFarm Official",
+      "license": "Apache-2.0",
+      "repo": "https://github.com/platfarmai/demos/tree/main/incubating/svc-gitpulse",
+      "gitInstall": "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-gitpulse",
+      "tags": [
+        "github",
+        "devops",
+        "commit",
+        "ai-digest",
+        "lead-time",
+        "engineering"
+      ],
+      "highlights": [
+        "无侵入仓库接入：按仓库配置 GitHub Token 与分支，后台定时增量拉取提交元数据与文件变更",
+        "提交规范与质量透视：内置 Conventional Commits 规则检查，支持接入大模型自动生成中文工程日报/周报",
+        "缺陷修复周期闭环：Issue 提单自动匹配关联修复 Commit，精准计算研发响应与交付 Lead Time"
+      ],
+      "latestVersion": "0.1.0",
+      "published": "2026-12-04",
+      "image": "ghcr.io/platfarmai/svc-gitpulse",
+      "digest": "auto",
+      "mountPath": "/api/gitpulse",
+      "permissionTier": "orange",
+      "hasAdminUI": true,
+      "adminUITitle": "GitPulse",
+      "openAPICount": 0,
+      "manifest": {
+        "manifest": "v1",
+        "id": "svc-gitpulse",
+        "version": "0.1.0",
+        "lang": "go",
+        "mount": {
+          "path": "/api/gitpulse",
+          "strip_path": false,
+          "public_routes": [
+            "GET /console/*"
+          ]
+        },
+        "auth": {
+          "required": true,
+          "accept_service_tokens": []
+        },
+        "permissions": {
+          "needs_identity": true,
+          "egress": [
+            "api.github.com",
+            "api.anthropic.com"
+          ]
+        },
+        "limits": {
+          "rate_per_minute": 120
+        },
+        "admin_ui": {
+          "path": "/console",
+          "embed": true,
+          "title": "GitPulse"
+        },
+        "runtime": {
+          "port": 8080,
+          "health": "/healthz",
+          "env": [
+            "DATABASE_URL",
+            "GITPULSE_DATABASE_URL",
+            "GITHUB_TOKEN",
+            "ANTHROPIC_API_KEY",
+            "ANTHROPIC_BASE_URL",
+            "GITPULSE_AI_MODEL",
+            "GITPULSE_POLL_MINUTES"
+          ]
+        },
+        "data": {
+          "database": "pf_svc_gitpulse"
+        },
+        "test": {
+          "command": "/contract-test"
+        }
+      },
+      "manifestYAML": "manifest: v1\nid: svc-gitpulse\nversion: 0.1.0\nlang: go\nmount:\n  path: /api/gitpulse\n  strip_path: false\n  public_routes:\n    - GET /console/*\nauth:\n  required: true\n  accept_service_tokens: []\npermissions:\n  needs_identity: true\n  egress:\n    - api.github.com\n    - api.anthropic.com\nlimits:\n  rate_per_minute: 120\nadmin_ui:\n  path: /console\n  embed: true\n  title: GitPulse\nruntime:\n  port: 8080\n  health: /healthz\n  env:\n    - DATABASE_URL\n    - GITPULSE_DATABASE_URL\n    - GITHUB_TOKEN\n    - ANTHROPIC_API_KEY\n    - ANTHROPIC_BASE_URL\n    - GITPULSE_AI_MODEL\n    - GITPULSE_POLL_MINUTES\ndata:\n  database: pf_svc_gitpulse\ntest:\n  command: /contract-test\n",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "published": "2026-12-04",
+          "image": "ghcr.io/platfarmai/svc-gitpulse",
+          "digest": "auto",
+          "permissionTier": "orange"
+        }
+      ],
+      "readme": "# 研发效能与代码脉搏 (`svc-gitpulse`)\n\n面向技术团队与工程负责人的代码变更追踪与效能度量插件，无需在目标业务仓库埋设复杂 CI 脚本即可聚合多仓研发动态。\n\n## 核心能力\n\n- **多仓增量轮询**：支持公开仓库与私有仓库（可按仓独立配置访问令牌），自动追踪默认分支或指定分支提交。\n- **规范校验 + AI 摘要**：无 AI Key 时自动降级为纯规则引擎检查 Commit Message 规范；配置大模型密钥后自动汇总每日/每周研发进展。\n- **Issue ↔ Commit 自动关联**：跟踪问题从提出到合入修复的真实耗时（Lead Time），支持人工确认或驳回候选匹配。\n"
+    },
+    {
+      "id": "svc-vision",
+      "title": "智能视频监控中心 (Vision NVR)",
+      "desc": "支持局域网 ONVIF/RTSP 摄像机自动发现接入、FFmpeg 分片录制、HLS 实时低延迟预览、移动侦测告警与 S3/MinIO 云端归档。",
+      "category": "物联与安防",
+      "icon": "video",
+      "author": "PlatFarm Official",
+      "license": "Apache-2.0",
+      "repo": "https://github.com/platfarmai/demos/tree/main/incubating/svc-vision",
+      "gitInstall": "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-vision",
+      "tags": [
+        "onvif",
+        "rtsp",
+        "ffmpeg",
+        "hls",
+        "camera",
+        "iot",
+        "minio",
+        "nvr"
+      ],
+      "highlights": [
+        "标准协议即插即用：支持指定网段（VISION_SCAN_CIDRS）ONVIF 摄像机扫描发现与标准 RTSP 流接入",
+        "实时流与录像归档分离：容器内置 FFmpeg 实时转封装 HLS 低延迟预览，历史切片自动持久化至 MinIO / S3 对象存储",
+        "短时签名媒体鉴权：/media/* 采用独立短效签名 Token 放行流媒体播放器，兼顾高性能播放与防盗链安全"
+      ],
+      "latestVersion": "0.1.0",
+      "published": "2026-12-04",
+      "image": "ghcr.io/platfarmai/svc-vision",
+      "digest": "auto",
+      "mountPath": "/api/vision",
+      "permissionTier": "yellow",
+      "hasAdminUI": true,
+      "adminUITitle": "视频监控",
+      "openAPICount": 0,
+      "manifest": {
+        "manifest": "v1",
+        "id": "svc-vision",
+        "version": "0.1.0",
+        "lang": "go",
+        "mount": {
+          "path": "/api/vision",
+          "strip_path": false,
+          "public_routes": [
+            "GET /public/*",
+            "GET /console/*",
+            "GET /media/*"
+          ]
+        },
+        "auth": {
+          "required": true,
+          "accept_service_tokens": []
+        },
+        "permissions": {
+          "needs_identity": true
+        },
+        "limits": {
+          "rate_per_minute": 1200
+        },
+        "admin_ui": {
+          "path": "/console",
+          "embed": true,
+          "title": "视频监控"
+        },
+        "runtime": {
+          "port": 8080,
+          "health": "/healthz",
+          "env": [
+            "DATABASE_URL",
+            "VISION_DATABASE_URL",
+            "VISION_MEDIA_SECRET",
+            "VISION_S3_BUCKET",
+            "VISION_SCAN_CIDRS",
+            "S3_ENDPOINT",
+            "S3_ACCESS_KEY",
+            "S3_SECRET_KEY"
+          ]
+        },
+        "data": {
+          "database": "pf_svc_vision"
+        },
+        "test": {
+          "command": "/contract-test"
+        }
+      },
+      "manifestYAML": "manifest: v1\nid: svc-vision\nversion: 0.1.0\nlang: go\nmount:\n  path: /api/vision\n  strip_path: false\n  public_routes:\n    - GET /public/*\n    - GET /console/*\n    - GET /media/*\nauth:\n  required: true\n  accept_service_tokens: []\npermissions:\n  needs_identity: true\nlimits:\n  rate_per_minute: 1200\nadmin_ui:\n  path: /console\n  embed: true\n  title: 视频监控\nruntime:\n  port: 8080\n  health: /healthz\n  env:\n    - DATABASE_URL\n    - VISION_DATABASE_URL\n    - VISION_MEDIA_SECRET\n    - VISION_S3_BUCKET\n    - VISION_SCAN_CIDRS\n    - S3_ENDPOINT\n    - S3_ACCESS_KEY\n    - S3_SECRET_KEY\ndata:\n  database: pf_svc_vision\ntest:\n  command: /contract-test\n",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "published": "2026-12-04",
+          "image": "ghcr.io/platfarmai/svc-vision",
+          "digest": "auto",
+          "permissionTier": "yellow"
+        }
+      ],
+      "readme": "# 智能视频监控中心 (`svc-vision`)\n\n将园区、门店或机房的 ONVIF / RTSP 网络摄像机无缝纳入 PlatFarm 统一权限与存储体系的轻量 NVR 插件。\n\n## 核心能力\n\n- **设备管理与自动扫描**：支持按网段发现局域网 ONVIF 摄像机、云台控制（PTZ）与断流自动重连。\n- **全天录像与事件联动**：支持连续分片录制与 ONVIF 移动侦测触发录像（含预录与冷却窗口）。\n- **无状态云存储架构**：所有配置落 PostgreSQL，历史录像落 S3 / MinIO / WebDAV，容器升级不丢录像。\n"
+    },
+    {
+      "id": "svc-ads",
+      "title": "多站点增长归因与投放 (Ads & Telemetry)",
+      "desc": "轻量级前端埋点采集、跨页面漏斗转化、购买事件归因、时序报表与多站点商业广告位管理插件。",
+      "category": "营销与增长",
+      "icon": "bar-chart",
+      "author": "PlatFarm Official",
+      "license": "Commercial / Enterprise",
+      "repo": "https://github.com/platfarmai/demos/blob/main/graduated/README.md",
+      "gitInstall": "pctl market info svc-ads",
+      "tags": [
+        "analytics",
+        "attribution",
+        "funnel",
+        "telemetry",
+        "ads",
+        "growth"
+      ],
+      "highlights": [
+        "极轻埋点脚本：一行 /api/ads/public/snippet.js 采集访问路径、页面停留性能（Web Vitals）与点击元素",
+        "全链路转化归因：内置漏斗分析（Funnel）、用户旅程回放（Journey）与购买转化多触点归因审计",
+        "双认证安全模型：后台配置走平台统一 JWT + admin/analyst 角色，只读数据拉取支持独立 pfads_ API Key"
+      ],
+      "latestVersion": "0.1.0",
+      "published": "2026-12-04",
+      "image": "ghcr.io/platfarmai/svc-ads",
+      "digest": "auto",
+      "mountPath": "/api/ads",
+      "permissionTier": "yellow",
+      "hasAdminUI": false,
+      "adminUITitle": "",
+      "openAPICount": 0,
+      "manifest": {
+        "manifest": "v1",
+        "id": "svc-ads",
+        "version": "0.1.0",
+        "lang": "go",
+        "mount": {
+          "path": "/api/ads",
+          "strip_path": false,
+          "public_routes": [
+            "POST /track",
+            "POST /perf",
+            "POST /purchase",
+            "GET /public/snippet.js",
+            "GET /public/console",
+            "GET /public/home",
+            "GET /v1/events",
+            "GET /v1/stats",
+            "GET /v1/stats/timeseries",
+            "GET /v1/elements",
+            "GET /v1/journeys",
+            "GET /v1/attribution",
+            "GET /v1/flow",
+            "GET /v1/perf",
+            "GET /v1/insights"
+          ]
+        },
+        "auth": {
+          "required": true,
+          "accept_service_tokens": []
+        },
+        "permissions": {
+          "needs_identity": true
+        },
+        "limits": {
+          "rate_per_minute": 600
+        },
+        "roles": {
+          "vocabulary": [
+            {
+              "name": "admin",
+              "desc": "管理监控站点、成员授权与投放策略"
+            },
+            {
+              "name": "analyst",
+              "desc": "查询聚合转化漏斗与流量归因报表"
+            }
+          ],
+          "bootstrap": "platform-admin=admin"
+        },
+        "exposes": {
+          "scopes": [
+            {
+              "name": "ingest",
+              "desc": "写入埋点、性能与转化事件"
+            },
+            {
+              "name": "read",
+              "desc": "查询站点统计与归因分析结果"
+            }
+          ]
+        },
+        "runtime": {
+          "port": 8080,
+          "health": "/healthz",
+          "env": [
+            "DATABASE_URL",
+            "INTERNAL_TRAFFIC_IPS"
+          ]
+        },
+        "data": {
+          "database": "pf_svc_ads"
+        },
+        "test": {
+          "command": "/contract-test"
+        }
+      },
+      "manifestYAML": "manifest: v1\nid: svc-ads\nversion: 0.1.0\nlang: go\nmount:\n  path: /api/ads\n  strip_path: false\n  public_routes:\n    - POST /track\n    - POST /perf\n    - POST /purchase\n    - GET /public/snippet.js\n    - GET /public/console\n    - GET /public/home\n    - GET /v1/events\n    - GET /v1/stats\n    - GET /v1/stats/timeseries\n    - GET /v1/elements\n    - GET /v1/journeys\n    - GET /v1/attribution\n    - GET /v1/flow\n    - GET /v1/perf\n    - GET /v1/insights\nauth:\n  required: true\n  accept_service_tokens: []\npermissions:\n  needs_identity: true\nlimits:\n  rate_per_minute: 600\nroles:\n  vocabulary:\n    - name: admin\n      desc: 管理监控站点、成员授权与投放策略\n    - name: analyst\n      desc: 查询聚合转化漏斗与流量归因报表\n  bootstrap: platform-admin=admin\nexposes:\n  scopes:\n    - name: ingest\n      desc: 写入埋点、性能与转化事件\n    - name: read\n      desc: 查询站点统计与归因分析结果\nruntime:\n  port: 8080\n  health: /healthz\n  env:\n    - DATABASE_URL\n    - INTERNAL_TRAFFIC_IPS\ndata:\n  database: pf_svc_ads\ntest:\n  command: /contract-test\n",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "published": "2026-12-04",
+          "image": "ghcr.io/platfarmai/svc-ads",
+          "digest": "auto",
+          "permissionTier": "yellow"
+        }
+      ],
+      "readme": "# 多站点增长归因与投放 (`svc-ads`)\n\n面向多站点矩阵运营、独立站出海与商业化增长团队的第一方遥测分析与投放归因插件。\n\n## 核心能力\n\n- **多站点隔离接入**：单实例同时承载数十个独立域名埋点采集与 Origin 白名单校验。\n- **漏斗与归因**：追踪从落地页曝光、核心按钮点击到最终支付成交的完整路径（可与 `svc-pay` 订单号联动核对真实成交）。\n- **独立 API Key 输出**：支持签发只读 `pfads_` 密钥供外部 BI 看板或 Agent Worker 拉取时序指标。\n"
+    },
+    {
+      "id": "svc-plugin-echo",
+      "title": "最小沙箱插件样板 (Echo Starter)",
+      "desc": "零外部依赖的官方第三方插件参考脚手架，演示网络隔离沙箱、网关身份透传与三件套契约测试。",
+      "category": "开发模板",
+      "icon": "terminal",
+      "author": "PlatFarm Official",
+      "license": "MIT",
+      "repo": "https://github.com/platfarmai/platfarm",
+      "gitInstall": "pctl new svc-my-plugin --lang go",
+      "tags": [
+        "starter",
+        "template",
+        "sandbox",
+        "example",
+        "sdk"
+      ],
+      "highlights": [
+        "🟢 绿色权限评级样板：不申请跨服务调用、不申请公网出站，运行在独立 net-plugin-* 网络隔离沙箱中",
+        "多语言脚手架起点：配合 pctl new <svc-id> --lang go|rust|py|php 5 分钟生成你自己的可上架插件"
+      ],
+      "latestVersion": "0.1.0",
+      "published": "2026-09-15",
+      "image": "ghcr.io/platfarmai/plugin-echo",
+      "digest": "auto",
+      "mountPath": "/api/echo",
+      "permissionTier": "yellow",
+      "hasAdminUI": false,
+      "adminUITitle": "",
+      "openAPICount": 0,
+      "manifest": {
+        "manifest": "v1",
+        "id": "svc-plugin-echo",
+        "version": "0.1.0",
+        "trust": "third-party",
+        "mount": {
+          "path": "/api/echo",
+          "strip_path": false,
+          "public_routes": [
+            "GET /public/*"
+          ]
+        },
+        "auth": {
+          "required": true
+        },
+        "permissions": {
+          "needs_identity": true
+        },
+        "limits": {
+          "rate_per_minute": 60
+        },
+        "runtime": {
+          "port": 8080,
+          "health": "/healthz"
+        }
+      },
+      "manifestYAML": "manifest: v1\nid: svc-plugin-echo\nversion: 0.1.0\ntrust: third-party\nmount:\n  path: /api/echo\n  strip_path: false\n  public_routes:\n    - GET /public/*\nauth:\n  required: true\npermissions:\n  needs_identity: true\nlimits:\n  rate_per_minute: 60\nruntime:\n  port: 8080\n  health: /healthz\n",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "published": "2026-09-15",
+          "image": "ghcr.io/platfarmai/plugin-echo",
+          "digest": "auto",
+          "permissionTier": "yellow"
+        }
+      ],
+      "readme": "# 最小沙箱插件样板 (`svc-plugin-echo`)\n\n用于验证 PlatFarm 第三方插件热插拔全链路（镜像预检 → 隔离网络挂载 → 容器内契约测试 → Kong 内存原子热重载）以及作为开发者编写自定义插件的最小参考。\n\n## 如何基于模板创建你自己的插件？\n\n```bash\n# 在 PlatFarm 目录下生成 Go / Rust / Python / PHP 插件骨架\n./tools/pctl/pctl new svc-my-app --lang go\n\n# 在 Dockerfile 中加入自包含清单声明，即可脱离源码仓单镜像自由分发：\n# COPY plugin.yaml /.platfarm/plugin.yaml\n```\n"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+id: svc-ads
+title: 多站点增长归因与投放 (Ads & Telemetry)
+desc: 轻量级前端埋点采集、跨页面漏斗转化、购买事件归因、时序报表与多站点商业广告位管理插件。
+category: 营销与增长
+icon: bar-chart
+author: PlatFarm Official
+license: Commercial / Enterprise
+repo: https://github.com/platfarmai/demos/blob/main/graduated/README.md
+git_install: "pctl market info svc-ads"
+tags:
+  - analytics
+  - attribution
+  - funnel
+  - telemetry
+  - ads
+  - growth
+highlights:
+  - "极轻埋点脚本：一行 /api/ads/public/snippet.js 采集访问路径、页面停留性能（Web Vitals）与点击元素"
+  - "全链路转化归因：内置漏斗分析（Funnel）、用户旅程回放（Journey）与购买转化多触点归因审计"
+  - "双认证安全模型：后台配置走平台统一 JWT + admin/analyst 角色，只读数据拉取支持独立 pfads_ API Key"
+versions:
+  - version: 0.1.0
+    image: ghcr.io/platfarmai/svc-ads
+    digest: auto
+    published: "2026-12-04"
+    manifest:
+      manifest: v1
+      id: svc-ads
+      version: 0.1.0
+      lang: go
+      mount:
+        path: /api/ads
+        strip_path: false
+        public_routes:
+          - POST /track
+          - POST /perf
+          - POST /purchase
+          - GET /public/snippet.js
+          - GET /public/console
+          - GET /public/home
+          - GET /v1/events
+          - GET /v1/stats
+          - GET /v1/stats/timeseries
+          - GET /v1/elements
+          - GET /v1/journeys
+          - GET /v1/attribution
+          - GET /v1/flow
+          - GET /v1/perf
+          - GET /v1/insights
+      auth:
+        required: true
+        accept_service_tokens: []
+      permissions:
+        needs_identity: true
+      limits:
+        rate_per_minute: 600
+      roles:
+        vocabulary:
+          - { name: admin, desc: 管理监控站点、成员授权与投放策略 }
+          - { name: analyst, desc: 查询聚合转化漏斗与流量归因报表 }
+        bootstrap: platform-admin=admin
+      exposes:
+        scopes:
+          - { name: ingest, desc: 写入埋点、性能与转化事件 }
+          - { name: read, desc: 查询站点统计与归因分析结果 }
+      runtime:
+        port: 8080
+        health: /healthz
+        env:
+          - DATABASE_URL
+          - INTERNAL_TRAFFIC_IPS
+      data:
+        database: pf_svc_ads
+      test:
+        command: /contract-test
