@@ -1,0 +1,100 @@
+id: svc-chain
+title: 多链 RPC 容灾网关与区块索引底座 (ChainHub · Reorg-Safe)
+desc: 100% 非托管多链只读 RPC 负载均衡池、纯 Go ABI 编解码与 ENS/SNS 域名解析、NFT/ERC-20 实时持仓核验及防分叉回滚 (Reorg-Safe) 合约事件监听器。
+category: Web3 与区块链
+icon: link
+author: PlatFarm Official
+license: Apache-2.0
+repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-chain
+git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-chain"
+tags:
+  - web3
+  - blockchain
+  - rpc-failover
+  - evm
+  - solana
+  - ens
+  - indexer
+  - reorg-safe
+highlights:
+  - "严格非托管安全边界：服务端零私钥、零助记词，网关层硬拦截 eth_sendTransaction / personal_sign 等托管签名方法"
+  - "多链 RPC 自动熔断容灾：支持 Ethereum / Base / Arbitrum / Optimism / Polygon / BSC / Solana，基于 EWMA 延迟排序与连续错误熔断自动切换健康节点"
+  - "零 CGO 纯 Go ABI 与域名核验：原生封装 ownerOf / balanceOf / ENS Namehash 查询与 15 秒热点缓存，为上层插件提供毫秒级链上所有权核验"
+  - "Reorg-Safe 防分叉事件索引：基于安全确认块深度与父块哈希校验链自动识别区块回滚，幂等推送 confirmed / reorged 实时事件至 svc-realtime"
+versions:
+  - version: 0.1.0
+    image: ghcr.io/platfarmai/svc-chain
+    digest: auto
+    published: "2026-12-07"
+    manifest:
+      manifest: v1
+      id: svc-chain
+      version: 0.1.0
+      lang: go
+      mount:
+        path: /api/chain
+        strip_path: false
+        public_routes:
+          - GET /public/*
+      auth:
+        required: true
+        accept_service_tokens:
+          - "*"
+      permissions:
+        needs_identity: true
+        calls:
+          - svc-realtime:publish
+          - svc-audit:write
+          - svc-config:read
+      limits:
+        rate_per_minute: 1200
+      roles:
+        vocabulary:
+          - { name: admin, desc: 管理多链 RPC 节点池、沙箱资产与合约事件监听器 }
+          - { name: viewer, desc: 查询链上资产持有权、域名解析与已确认区块事件 }
+        bootstrap: platform-admin=admin
+      exposes:
+        scopes:
+          - { name: chain.read, desc: 链上只读查询、NFT/代币持仓核验与域名解析 }
+          - { name: chain.watch, desc: 注册与同步合约事件监听器 }
+          - { name: chain.broadcast, desc: 转发客户端已签名裸交易 }
+      open_api:
+        - { route: "POST /api/chain/query/owner-of", scope: chain.read }
+        - { route: "POST /api/chain/query/balance", scope: chain.read }
+        - { route: "POST /api/chain/query/resolve", scope: chain.read }
+      mcp_tools:
+        - name: chain.query_owner_of
+          desc: 查询指定链上 NFT (ERC-721/1155/SPL) 当前实时持有人地址
+          route: POST /api/chain/query/owner-of
+          scope: chain.read
+          required_scope: chain.read
+        - name: chain.query_balance
+          desc: 查询钱包地址的原生代币或 ERC-20/NFT 持仓余额
+          route: POST /api/chain/query/balance
+          scope: chain.read
+          required_scope: chain.read
+        - name: chain.resolve_name
+          desc: 解析 ENS (.eth) / Solana (.sol) 域名至标准链上钱包地址
+          route: POST /api/chain/query/resolve
+          scope: chain.read
+          required_scope: chain.read
+        - name: chain.list_events
+          desc: 检索经安全确认块数校验的链上合约事件日志
+          route: GET /api/chain/events
+          scope: chain.read
+          required_scope: chain.read
+      admin_ui:
+        path: /console
+        embed: true
+        title: 多链网关与区块索引
+      runtime:
+        port: 8080
+        health: /healthz
+        outbound_proxy: optional
+        env:
+          - CHAIN_DATABASE_URL
+          - JWT_PUBLIC_KEY_FILE
+      data:
+        database: pf_svc_chain
+      test:
+        command: /contract-test

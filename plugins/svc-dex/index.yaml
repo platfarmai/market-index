@@ -1,0 +1,100 @@
+id: svc-dex
+title: 非托管 DEX 聚合路由与 EIP-712 链下订单簿 (DexEngine)
+desc: 100% 非托管多链 Swap 最优路径聚合器 + 零 Gas 费 EIP-712 链下签名限价单/NFT 订单簿，服务端仅验签撮合并组装未签名原子交割 Calldata。
+category: Web3 与区块链
+icon: repeat
+author: PlatFarm Official
+license: Apache-2.0
+repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-dex
+git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-dex"
+tags:
+  - web3
+  - dex
+  - swap
+  - eip-712
+  - clob
+  - orderbook
+  - non-custodial
+  - defai
+highlights:
+  - "100% 非托管零私钥触网：绝不代管用户资产与私钥，所有闪兑与撮合仅输出白名单合约未签名 Calldata，由用户自有钱包签名上链原子交割"
+  - "零 Gas 费 EIP-712 链下签名订单簿 (CLOB)：纯 Go 实现 secp256k1 EIP-712 结构化验签与 Solana Ed25519 挂单验签，支持 ERC-20 限价单与 NFT 挂单秒级免 Gas 挂撤"
+  - "多跳 AMM 最优路由与风控护栏：内置多池多跳恒定乘积寻优与外部聚合器桥接，强制执行最大滑点上限 (<=5%)、高价格冲击熔断与路由合约白名单校验"
+  - "原生 DeFAI 智能体协同 (svc-mesh)：AI 智能体可自动比价寻优并准备交易载荷，在广播前通过 approval_required 闸门交由人类钱包最终确认"
+versions:
+  - version: 0.1.0
+    image: ghcr.io/platfarmai/svc-dex
+    digest: auto
+    published: "2026-12-07"
+    manifest:
+      manifest: v1
+      id: svc-dex
+      version: 0.1.0
+      lang: go
+      mount:
+        path: /api/dex
+        strip_path: false
+        public_routes:
+          - GET /public/*
+      auth:
+        required: true
+        accept_service_tokens:
+          - "*"
+      permissions:
+        needs_identity: true
+        calls:
+          - svc-chain:chain.read
+          - svc-realtime:publish
+          - svc-audit:write
+      limits:
+        rate_per_minute: 600
+      roles:
+        vocabulary:
+          - { name: admin, desc: 管理多链流动性池、白名单结算路由合约与分润费率 }
+          - { name: trader, desc: 多链闪兑询价、签发 EIP-712 免 Gas 限价单与原子撮合 }
+        bootstrap: platform-admin=admin
+      exposes:
+        scopes:
+          - { name: dex.read, desc: 查询闪兑最优报价与链下签名订单簿深度 }
+          - { name: dex.trade, desc: 提交 EIP-712 签名挂单与构建未签名原子结算交易 }
+      open_api:
+        - { route: "POST /api/dex/swap/quote", scope: dex.read }
+        - { route: "GET /api/dex/orders", scope: dex.read }
+      mcp_tools:
+        - name: dex.get_swap_quote
+          desc: 计算多链代币闪兑最优单跳/多跳路径报价、滑点与价格冲击
+          route: POST /api/dex/swap/quote
+          scope: dex.read
+          required_scope: dex.read
+        - name: dex.query_orderbook
+          desc: 查询当前开放的 EIP-712 链下签名限价单与 NFT 挂单盘口
+          route: GET /api/dex/orders
+          scope: dex.read
+          required_scope: dex.read
+        - name: dex.build_swap_tx
+          desc: 生成供用户钱包签名的非托管闪兑未签名交易载荷（需人工确认）
+          route: POST /api/dex/swap/build-tx
+          scope: dex.trade
+          required_scope: dex.trade
+          approval_required: true
+        - name: dex.prepare_order_match
+          desc: 原子锁定目标挂单并生成链上交割未签名 Calldata（需人工确认）
+          route: POST /api/dex/orders/:id/match
+          scope: dex.trade
+          required_scope: dex.trade
+          approval_required: true
+      admin_ui:
+        path: /console
+        embed: true
+        title: 非托管 DEX 与链下订单簿
+      runtime:
+        port: 8080
+        health: /healthz
+        outbound_proxy: optional
+        env:
+          - DEX_DATABASE_URL
+          - JWT_PUBLIC_KEY_FILE
+      data:
+        database: pf_svc_dex
+      test:
+        command: /contract-test
