@@ -21,7 +21,7 @@ highlights:
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-gitpulse
-    digest: sha256:134754ce605088ccfc8c888e5758ad46bdbe68fa597252926f194acb72c66a9e
+    digest: sha256:2d95ff6107decdd3512233915847c1a5bdf8080b3aa825496db8d047ff39cba4
     published: 2026-12-04
     manifest:
       manifest: v1

@@ -6,7 +6,7 @@ icon: upload-cloud
 author: PlatFarm Official
 license: Apache-2.0
 repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-io
-git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-io"
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-io
 tags:
   - import
   - export
@@ -17,15 +17,15 @@ tags:
   - svc-file
   - s3
 highlights:
-  - "四位一体异步流转管道：同时覆盖『表格批量导入导出 + 敏感字段自动脱敏 (手机/邮箱/密钥) + 多文件流式打包 .zip + 防 SSRF 外部 URL 离线抓取转存』"
-  - "深度联动 svc-file (S3/MinIO)：成品文件与批量压缩包自动经预签名归档；导入存在非法行时自动生成可下载的『失败行明细报告 CSV』"
-  - "零 CGO 原生多格式编解码：纯 Go 标准库实现真实 OpenXML .xlsx 读写（兼容 sharedStrings）、带 UTF-8 BOM 防乱码 CSV（含防公式注入转义）与流式 JSONL"
-  - "自动暴露 4 个标准 MCP 工具供 svc-mesh 智能体异步生成数据报表或归档附件，并通过 svc-realtime 毫秒级推送任务进度"
+  - 四位一体异步流转管道：同时覆盖『表格批量导入导出 + 敏感字段自动脱敏 (手机/邮箱/密钥) + 多文件流式打包 .zip + 防 SSRF 外部 URL 离线抓取转存』
+  - 深度联动 svc-file (S3/MinIO)：成品文件与批量压缩包自动经预签名归档；导入存在非法行时自动生成可下载的『失败行明细报告 CSV』
+  - 零 CGO 原生多格式编解码：纯 Go 标准库实现真实 OpenXML .xlsx 读写（兼容 sharedStrings）、带 UTF-8 BOM 防乱码 CSV（含防公式注入转义）与流式 JSONL
+  - 自动暴露 4 个标准 MCP 工具供 svc-mesh 智能体异步生成数据报表或归档附件，并通过 svc-realtime 毫秒级推送任务进度
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-io
-    digest: auto
-    published: "2026-12-07"
+    digest: sha256:b7b7380ea95b6bd86929551d15fea4545069b1f7578c82d81cf4c540d482deb0
+    published: 2026-12-07
     manifest:
       manifest: v1
       id: svc-io
@@ -49,17 +49,24 @@ versions:
         rate_per_minute: 600
       roles:
         vocabulary:
-          - { name: admin, desc: 管理导入导出字段校验模板与查看全租户异步任务 }
+          - name: admin
+            desc: 管理导入导出字段校验模板与查看全租户异步任务
         bootstrap: platform-admin=admin
       exposes:
         scopes:
-          - { name: io.read, desc: 查询异步导入导出任务进度与获取成品文件下载链接 }
-          - { name: io.write, desc: 提交异步批量导入或数据导出任务 }
+          - name: io.read
+            desc: 查询异步导入导出任务进度与获取成品文件下载链接
+          - name: io.write
+            desc: 提交异步批量导入或数据导出任务
       open_api:
-        - { route: "POST /api/io/exports", scope: io.write }
-        - { route: "POST /api/io/imports", scope: io.write }
-        - { route: "POST /api/io/archives", scope: io.write }
-        - { route: "POST /api/io/fetch-url", scope: io.write }
+        - route: POST /api/io/exports
+          scope: io.write
+        - route: POST /api/io/imports
+          scope: io.write
+        - route: POST /api/io/archives
+          scope: io.write
+        - route: POST /api/io/fetch-url
+          scope: io.write
       mcp_tools:
         - name: io.create_export
           desc: 异步导出业务数据为原生 Excel (.xlsx) 或 CSV（支持敏感列脱敏）并归档至 svc-file

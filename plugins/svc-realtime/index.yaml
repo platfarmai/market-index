@@ -6,7 +6,7 @@ icon: activity
 author: PlatFarm Official
 license: Apache-2.0
 repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-realtime
-git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-realtime"
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-realtime
 tags:
   - websocket
   - sse
@@ -19,15 +19,15 @@ tags:
   - pubsub
   - redis
 highlights:
-  - "五协议统一接入：浏览器 SSE（Last-Event-ID 续传）、全双工 RFC 6455 WebSocket、原生 TCP（首字节自动识别 NDJSON / 4-Byte 长度前缀）、原生 gRPC（Unary + Server/Bidi Stream）与原生 QUIC 双向流（quic-go），各协议端口按需开关"
-  - "上行 RPC 路由转发：内置 rt_routes 规则表，长连接客户端通过 WS/TCP/gRPC/QUIC 发送事件可自动带租户身份转发至业务微服务 HTTP 接口并回传 __ack，业务服务零长连接代码"
-  - "房间 Presence 与在线治理：支持 room:* 成员实时在线统计、presence.join/leave 自动广播与跨协议强制踢线（POST /kick）"
-  - "单机极简 → 多机水平扩展：原生 TCP RESP2 Redis Pub/Sub 跨节点广播 + 零依赖浏览器客户端 client/pf-realtime.js（原生 WS + SSE 自动降级 + Promise Ack，直接替代 socket.io-client）"
+  - 五协议统一接入：浏览器 SSE（Last-Event-ID 续传）、全双工 RFC 6455 WebSocket、原生 TCP（首字节自动识别 NDJSON / 4-Byte 长度前缀）、原生 gRPC（Unary + Server/Bidi Stream）与原生 QUIC 双向流（quic-go），各协议端口按需开关
+  - 上行 RPC 路由转发：内置 rt_routes 规则表，长连接客户端通过 WS/TCP/gRPC/QUIC 发送事件可自动带租户身份转发至业务微服务 HTTP 接口并回传 __ack，业务服务零长连接代码
+  - 房间 Presence 与在线治理：支持 room:* 成员实时在线统计、presence.join/leave 自动广播与跨协议强制踢线（POST /kick）
+  - 单机极简 → 多机水平扩展：原生 TCP RESP2 Redis Pub/Sub 跨节点广播 + 零依赖浏览器客户端 client/pf-realtime.js（原生 WS + SSE 自动降级 + Promise Ack，直接替代 socket.io-client）
 versions:
   - version: 0.2.0
     image: ghcr.io/platfarmai/svc-realtime
-    digest: auto
-    published: "2026-12-07"
+    digest: sha256:c1be24933550cb6351af1803c0f2768ea4a56dfe4f5bbc7ec3033a50f27cc011
+    published: 2026-12-07
     manifest:
       manifest: v1
       id: svc-realtime
@@ -46,11 +46,13 @@ versions:
         rate_per_minute: 2400
       roles:
         vocabulary:
-          - { name: admin, desc: 管理实时连接监控、Presence 踢线、上行 RPC 路由表与在线广播调试 }
+          - name: admin
+            desc: 管理实时连接监控、Presence 踢线、上行 RPC 路由表与在线广播调试
         bootstrap: platform-admin=admin
       exposes:
         scopes:
-          - { name: publish, desc: 向指定租户、用户或主题实时推送多协议事件 }
+          - name: publish
+            desc: 向指定租户、用户或主题实时推送多协议事件
       admin_ui:
         path: /console
         embed: true
@@ -75,8 +77,8 @@ versions:
         command: /contract-test
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-realtime
-    digest: auto
-    published: "2026-12-06"
+    digest: sha256:185e7168a643ab055090c63df78fb491e352966e8f35b0ddcc023e9fa8980f5b
+    published: 2026-12-06
     manifest:
       manifest: v1
       id: svc-realtime
@@ -95,11 +97,13 @@ versions:
         rate_per_minute: 2400
       roles:
         vocabulary:
-          - { name: admin, desc: 管理实时连接监控、查看全租户事件账本与在线广播调试 }
+          - name: admin
+            desc: 管理实时连接监控、查看全租户事件账本与在线广播调试
         bootstrap: platform-admin=admin
       exposes:
         scopes:
-          - { name: publish, desc: 向指定租户、用户或主题实时推送 WebSocket / SSE 事件 }
+          - name: publish
+            desc: 向指定租户、用户或主题实时推送 WebSocket / SSE 事件
       admin_ui:
         path: /console
         embed: true

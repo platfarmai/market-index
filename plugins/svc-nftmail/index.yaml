@@ -6,7 +6,7 @@ icon: mail
 author: PlatFarm Official
 license: Apache-2.0
 repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-nftmail
-git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-nftmail"
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-nftmail
 tags:
   - web3
   - nft
@@ -16,15 +16,15 @@ tags:
   - anti-spam
   - encryption
 highlights:
-  - "资产即收件地址（Ownership-Routed Addressing）：支持发往 0x 地址、ENS 域名或 bayc-8888 等 NFT 专属身份，NFT 链上转手瞬间收件权自动无缝移交新主人"
-  - "Token-Gated 持仓门禁与质押邮资防骚扰：同社区持仓者免邮资直达主收件箱；陌生地址发信联动 svc-billing 冻结微量积分邮资，收件人认可即原路退还、标记垃圾则罚没"
-  - "浏览器本地 ECDH P-256 + AES-256-GCM 端到端加密：密文信封大对象自动直传 svc-file (S3/MinIO)，服务端零明文落盘，新信到达由 svc-realtime 秒级弹窗"
-  - "原生接入 svc-mesh 审批保护：智能体读取收件箱只读可控，对外发信强制触发 approval_required 人工确认闸门"
+  - 资产即收件地址（Ownership-Routed Addressing）：支持发往 0x 地址、ENS 域名或 bayc-8888 等 NFT 专属身份，NFT 链上转手瞬间收件权自动无缝移交新主人
+  - Token-Gated 持仓门禁与质押邮资防骚扰：同社区持仓者免邮资直达主收件箱；陌生地址发信联动 svc-billing 冻结微量积分邮资，收件人认可即原路退还、标记垃圾则罚没
+  - 浏览器本地 ECDH P-256 + AES-256-GCM 端到端加密：密文信封大对象自动直传 svc-file (S3/MinIO)，服务端零明文落盘，新信到达由 svc-realtime 秒级弹窗
+  - 原生接入 svc-mesh 审批保护：智能体读取收件箱只读可控，对外发信强制触发 approval_required 人工确认闸门
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-nftmail
-    digest: auto
-    published: "2026-12-07"
+    digest: sha256:4f3804e34ea19a44f0c4476a163ace029f2714b369e46c48fa4ef533402230a6
+    published: 2026-12-07
     manifest:
       manifest: v1
       id: svc-nftmail
@@ -53,16 +53,22 @@ versions:
         rate_per_minute: 300
       roles:
         vocabulary:
-          - { name: admin, desc: 管理 NFT 集合短域名注册与全局反垃圾策略 }
-          - { name: member, desc: 收发端到端加密邮件与配置个人持仓门禁 }
+          - name: admin
+            desc: 管理 NFT 集合短域名注册与全局反垃圾策略
+          - name: member
+            desc: 收发端到端加密邮件与配置个人持仓门禁
         bootstrap: platform-admin=admin
       exposes:
         scopes:
-          - { name: nftmail.read, desc: 查询钱包与名下 NFT 身份收件箱 }
-          - { name: nftmail.send, desc: 签发 Web3 与 NFT 身份邮件 }
+          - name: nftmail.read
+            desc: 查询钱包与名下 NFT 身份收件箱
+          - name: nftmail.send
+            desc: 签发 Web3 与 NFT 身份邮件
       open_api:
-        - { route: "GET /api/nftmail/messages", scope: nftmail.read }
-        - { route: "POST /api/nftmail/messages/send", scope: nftmail.send }
+        - route: GET /api/nftmail/messages
+          scope: nftmail.read
+        - route: POST /api/nftmail/messages/send
+          scope: nftmail.send
       mcp_tools:
         - name: nftmail.list_inbox
           desc: 查询当前用户名下钱包及实时持有 NFT 的收件箱列表

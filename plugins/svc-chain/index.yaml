@@ -6,7 +6,7 @@ icon: link
 author: PlatFarm Official
 license: Apache-2.0
 repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-chain
-git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-chain"
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-chain
 tags:
   - web3
   - blockchain
@@ -17,15 +17,15 @@ tags:
   - indexer
   - reorg-safe
 highlights:
-  - "严格非托管安全边界：服务端零私钥、零助记词，网关层硬拦截 eth_sendTransaction / personal_sign 等托管签名方法"
-  - "多链 RPC 自动熔断容灾：支持 Ethereum / Base / Arbitrum / Optimism / Polygon / BSC / Solana，基于 EWMA 延迟排序与连续错误熔断自动切换健康节点"
-  - "零 CGO 纯 Go ABI 与域名核验：原生封装 ownerOf / balanceOf / ENS Namehash 查询与 15 秒热点缓存，为上层插件提供毫秒级链上所有权核验"
-  - "Reorg-Safe 防分叉事件索引：基于安全确认块深度与父块哈希校验链自动识别区块回滚，幂等推送 confirmed / reorged 实时事件至 svc-realtime"
+  - 严格非托管安全边界：服务端零私钥、零助记词，网关层硬拦截 eth_sendTransaction / personal_sign 等托管签名方法
+  - 多链 RPC 自动熔断容灾：支持 Ethereum / Base / Arbitrum / Optimism / Polygon / BSC / Solana，基于 EWMA 延迟排序与连续错误熔断自动切换健康节点
+  - 零 CGO 纯 Go ABI 与域名核验：原生封装 ownerOf / balanceOf / ENS Namehash 查询与 15 秒热点缓存，为上层插件提供毫秒级链上所有权核验
+  - Reorg-Safe 防分叉事件索引：基于安全确认块深度与父块哈希校验链自动识别区块回滚，幂等推送 confirmed / reorged 实时事件至 svc-realtime
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-chain
-    digest: auto
-    published: "2026-12-07"
+    digest: sha256:2f085e875dd4501f8bfdae2baaf17bb62307a70cacae5628484edc8b9240c07e
+    published: 2026-12-07
     manifest:
       manifest: v1
       id: svc-chain
@@ -50,18 +50,26 @@ versions:
         rate_per_minute: 1200
       roles:
         vocabulary:
-          - { name: admin, desc: 管理多链 RPC 节点池、沙箱资产与合约事件监听器 }
-          - { name: viewer, desc: 查询链上资产持有权、域名解析与已确认区块事件 }
+          - name: admin
+            desc: 管理多链 RPC 节点池、沙箱资产与合约事件监听器
+          - name: viewer
+            desc: 查询链上资产持有权、域名解析与已确认区块事件
         bootstrap: platform-admin=admin
       exposes:
         scopes:
-          - { name: chain.read, desc: 链上只读查询、NFT/代币持仓核验与域名解析 }
-          - { name: chain.watch, desc: 注册与同步合约事件监听器 }
-          - { name: chain.broadcast, desc: 转发客户端已签名裸交易 }
+          - name: chain.read
+            desc: 链上只读查询、NFT/代币持仓核验与域名解析
+          - name: chain.watch
+            desc: 注册与同步合约事件监听器
+          - name: chain.broadcast
+            desc: 转发客户端已签名裸交易
       open_api:
-        - { route: "POST /api/chain/query/owner-of", scope: chain.read }
-        - { route: "POST /api/chain/query/balance", scope: chain.read }
-        - { route: "POST /api/chain/query/resolve", scope: chain.read }
+        - route: POST /api/chain/query/owner-of
+          scope: chain.read
+        - route: POST /api/chain/query/balance
+          scope: chain.read
+        - route: POST /api/chain/query/resolve
+          scope: chain.read
       mcp_tools:
         - name: chain.query_owner_of
           desc: 查询指定链上 NFT (ERC-721/1155/SPL) 当前实时持有人地址

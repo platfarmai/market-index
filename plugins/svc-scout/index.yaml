@@ -6,7 +6,7 @@ icon: compass
 author: PlatFarm Official
 license: Apache-2.0
 repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-scout
-git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-scout"
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-scout
 tags:
   - reader
   - rss
@@ -16,15 +16,15 @@ tags:
   - rag-ingest
   - mcp
 highlights:
-  - "AI 原生正文降噪提纯：自动剥离导航/脚本/广告噪音，保留标题层级、代码块、表格与引用链接，省去大模型 70% 无效 Token"
-  - "三模采集流水线 DSL：内置 RSS/Atom/JSON Feed、XML Sitemap 与八爪鱼式『列表→详情正则发现 + CSS/正则字段抽取』"
-  - "双层自适应引擎：默认走 25MB 极速 HTTP Readability 通道（支持 ETag 304 增量缓存），遇纯前端 SPA 自动按需桥接外部浏览器渲染沙箱"
-  - "严格合规治理与生态联动：内置 robots.txt 遵守、域名日配额限速与反爬挑战即停告警；采集结果自动灌入 svc-rag、配图转存 svc-io 并暴露 MCP 工具"
+  - AI 原生正文降噪提纯：自动剥离导航/脚本/广告噪音，保留标题层级、代码块、表格与引用链接，省去大模型 70% 无效 Token
+  - 三模采集流水线 DSL：内置 RSS/Atom/JSON Feed、XML Sitemap 与八爪鱼式『列表→详情正则发现 + CSS/正则字段抽取』
+  - 双层自适应引擎：默认走 25MB 极速 HTTP Readability 通道（支持 ETag 304 增量缓存），遇纯前端 SPA 自动按需桥接外部浏览器渲染沙箱
+  - 严格合规治理与生态联动：内置 robots.txt 遵守、域名日配额限速与反爬挑战即停告警；采集结果自动灌入 svc-rag、配图转存 svc-io 并暴露 MCP 工具
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-scout
-    digest: auto
-    published: "2026-12-07"
+    digest: sha256:eaf6427ad158bdfffe2d768938c15e30079b3a689bec254dc8282feb59c0a37f
+    published: 2026-12-07
     manifest:
       manifest: v1
       id: svc-scout
@@ -49,15 +49,20 @@ versions:
         rate_per_minute: 600
       roles:
         vocabulary:
-          - { name: admin, desc: 管理资讯采集源、八爪鱼式抽取流水线与配额策略 }
+          - name: admin
+            desc: 管理资讯采集源、八爪鱼式抽取流水线与配额策略
         bootstrap: platform-admin=admin
       exposes:
         scopes:
-          - { name: scout.read, desc: 查询已采集资讯情报与提取网页干净 Markdown }
-          - { name: scout.write, desc: 配置资讯源与触发采集任务 }
+          - name: scout.read
+            desc: 查询已采集资讯情报与提取网页干净 Markdown
+          - name: scout.write
+            desc: 配置资讯源与触发采集任务
       open_api:
-        - { route: "POST /api/scout/extract", scope: scout.read }
-        - { route: "GET /api/scout/items", scope: scout.read }
+        - route: POST /api/scout/extract
+          scope: scout.read
+        - route: GET /api/scout/items
+          scope: scout.read
       mcp_tools:
         - name: scout.extract_url
           desc: 合规提取公开网页高纯度 Clean Markdown、元数据与结构化字段

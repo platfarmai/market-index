@@ -15,14 +15,14 @@ tags:
   - portal
   - mcp
 highlights:
-  - "标准 L3 业务权限 + 多租户硬隔离：完整示范 admin / editor / author 角色词汇表与 pform.TenantRepo 防跨租户越权"
-  - "严谨编审工作流：draft → in_review → published → archived 状态机，发布动作支持 svc-mesh 人工审批闸门与 svc-realtime 实时通知"
-  - "现代全栈架构样板：基于 pfauth + pform (单库多 Schema 自动隔离) + pfinertia + Vue 3 + pf-ui 同源免登管理台"
+  - 标准 L3 业务权限 + 多租户硬隔离：完整示范 admin / editor / author 角色词汇表与 pform.TenantRepo 防跨租户越权
+  - 严谨编审工作流：draft → in_review → published → archived 状态机，发布动作支持 svc-mesh 人工审批闸门与 svc-realtime 实时通知
+  - 现代全栈架构样板：基于 pfauth + pform (单库多 Schema 自动隔离) + pfinertia + Vue 3 + pf-ui 同源免登管理台
 versions:
   - version: 0.2.0
     image: ghcr.io/platfarmai/svc-cms
-    digest: auto
-    published: "2026-12-07"
+    digest: sha256:bafc410e92acbe58b6dd995ee4b90465487bdc72888d7610d23b3855d45b514b
+    published: 2026-12-07
     manifest:
       manifest: v1
       id: svc-cms
@@ -60,8 +60,10 @@ versions:
           - name: write
             desc: 创建草稿与编审内容
       open_api:
-        - { route: "GET /api/cms/contents", scope: read }
-        - { route: "POST /api/cms/contents", scope: write }
+        - route: GET /api/cms/contents
+          scope: read
+        - route: POST /api/cms/contents
+          scope: write
       mcp_tools:
         - name: cms.list_contents
           desc: 查询当前租户 CMS 内容列表（含草稿、待审与已发布文章）
