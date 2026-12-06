@@ -1,0 +1,65 @@
+id: svc-realtime
+title: 实时消息推送网关 (Realtime SSE & WS)
+desc: 零外部依赖的浏览器 SSE + RFC 6455 WebSocket 实时长连接网关，支持 Last-Event-ID 断线消息回放与 Redis Pub/Sub 多机集群广播。
+category: 实时通信与网关
+icon: activity
+author: PlatFarm Official
+license: Apache-2.0
+repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-realtime
+git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-realtime"
+tags:
+  - websocket
+  - sse
+  - realtime
+  - pubsub
+  - push
+  - redis
+  - eventsource
+highlights:
+  - "双协议原生长连接：同时支持浏览器零配置 EventSource (SSE) 与零第三方依赖 RFC 6455 标准 WebSocket 双向心跳帧"
+  - "断线零丢包补偿：支持 Last-Event-ID / ?sinceId= 自动从数据库重放断线期间错过的租户/用户专属消息，衔接实时流不重不漏"
+  - "单机极简 → 多机水平扩展：内置原生 TCP RESP2 Redis Pub/Sub 跨节点广播（自动去重防源节点双发），无 Redis 时平滑降级内存 Hub"
+  - "配合 sdk/go/pfclient 一行代码 RealtimePush 即可从任意业务微服务毫秒级推送到前端"
+versions:
+  - version: 0.1.0
+    image: ghcr.io/platfarmai/svc-realtime
+    digest: auto
+    published: "2026-12-06"
+    manifest:
+      manifest: v1
+      id: svc-realtime
+      version: 0.1.0
+      lang: go
+      mount:
+        path: /api/realtime
+        strip_path: false
+      auth:
+        required: true
+        accept_service_tokens:
+          - "*"
+      permissions:
+        needs_identity: true
+      limits:
+        rate_per_minute: 2400
+      roles:
+        vocabulary:
+          - { name: admin, desc: 管理实时连接监控、查看全租户事件账本与在线广播调试 }
+        bootstrap: platform-admin=admin
+      exposes:
+        scopes:
+          - { name: publish, desc: 向指定租户、用户或主题实时推送 WebSocket / SSE 事件 }
+      admin_ui:
+        path: /console
+        embed: true
+        title: 实时推送
+      runtime:
+        port: 8080
+        health: /healthz
+        env:
+          - REALTIME_DATABASE_URL
+          - DATABASE_URL
+          - PF_REDIS_URL
+      data:
+        database: pf_svc_realtime
+      test:
+        command: /contract-test

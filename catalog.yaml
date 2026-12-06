@@ -14,6 +14,33 @@ plugins:
     repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-pay
     git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-pay"
 
+  - id: svc-sub
+    title: SaaS 商业化套餐订阅与卡密兑换中心 (SubEngine)
+    desc: 打通底层收单 (svc-pay) 与底层钱包账本 (svc-billing) 的商业化运营层：支持多档套餐权益、周期续订、批量生成促销兑换码/VIP 卡密与防重防超发核销。
+    category: 支付与商业化
+    icon: package
+    tags: [subscription, saas, billing, redeem-code, coupon, monetization, plans]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-sub
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-sub"
+
+  - id: svc-rag
+    title: 企业知识库与混合检索中心 (RAG Hub)
+    desc: 多租户文档智能切片、双模向量化（OpenAI/svc-ai + 零依赖本地语义哈希回退）与 BM25 × Vector RRF 混合召回引擎，免额外部署重型向量库。
+    category: AI 与知识库
+    icon: cpu
+    tags: [rag, knowledge-base, embedding, bm25, hybrid-search, ai, rrf]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-rag
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-rag"
+
+  - id: svc-realtime
+    title: 实时消息推送网关 (Realtime SSE & WS)
+    desc: 零外部依赖的浏览器 SSE + RFC 6455 WebSocket 实时长连接网关，支持 Last-Event-ID 断线消息回放与 Redis Pub/Sub 多机集群广播。
+    category: 实时通信与网关
+    icon: activity
+    tags: [websocket, sse, realtime, pubsub, push, redis, eventsource]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-realtime
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-realtime"
+
   - id: svc-crypto
     title: 双向接口加密与防重放隧道 (CryptoShield)
     desc: 基于 ECDH P-256 / PSK + HKDF-SHA256 + AES-256-GCM 的全密文 API 代理隧道与密钥轮换中心，防抓包逆向、防重放攻击，目标业务服务零改代码。
