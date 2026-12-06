@@ -41,6 +41,15 @@ plugins:
     repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-rag
     git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-rag"
 
+  - id: svc-scout
+    title: 外部情报侦察与资讯提纯中心 (Scout Reader & Pipelines)
+    desc: 融合 RSS/Atom/Sitemap、八爪鱼式列表→详情流水线、双层渲染 (HTTP 极速正文提纯 × 可选浏览器 CDP 沙箱) 与 robots.txt 合规护栏，一键输出 Clean Markdown 直通 svc-rag 与 svc-mesh。
+    category: AI 与知识库
+    icon: compass
+    tags: [reader, rss, sitemap, markdown, intelligence, rag-ingest, mcp]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-scout
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-scout"
+
   - id: svc-realtime
     title: 实时消息推送网关 (Realtime SSE & WS)
     desc: 零外部依赖的浏览器 SSE + RFC 6455 WebSocket 实时长连接网关，支持 Last-Event-ID 断线消息回放与 Redis Pub/Sub 多机集群广播。

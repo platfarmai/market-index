@@ -1,6 +1,6 @@
 id: svc-cms
 title: 成员制内容管理 (CMS)
-desc: 内置 admin / editor / author 三级角色矩阵与草稿→提审→发布→归档状态流转，支持公开内容读取与同源管理台免登嵌入。
+desc: 内置 admin / editor / author 三级角色矩阵与草稿→提审→发布→归档状态流转，全面升级单库多 Schema、多租户隔离、Inertia pf-ui 控制台与 Agent Mesh MCP 工具。
 category: 内容与门户
 icon: file-text
 author: PlatFarm Official
@@ -13,20 +13,20 @@ tags:
   - rbac
   - editorial
   - portal
-  - blog
+  - mcp
 highlights:
-  - 标准 L3 业务权限样板：完整示范 admin / editor / author 角色词汇表与 platform-admin 自动引导
-  - 严谨编审工作流：draft → in_review → published → archived 状态机，未发布草稿绝不泄露到公开接口
-  - 同源免登工作台：内置 /api/cms/console 可视化管理后台，无缝嵌入 PlatFarm 控制台壳
+  - "标准 L3 业务权限 + 多租户硬隔离：完整示范 admin / editor / author 角色词汇表与 pform.TenantRepo 防跨租户越权"
+  - "严谨编审工作流：draft → in_review → published → archived 状态机，发布动作支持 svc-mesh 人工审批闸门与 svc-realtime 实时通知"
+  - "现代全栈架构样板：基于 pfauth + pform (单库多 Schema 自动隔离) + pfinertia + Vue 3 + pf-ui 同源免登管理台"
 versions:
-  - version: 0.1.0
+  - version: 0.2.0
     image: ghcr.io/platfarmai/svc-cms
-    digest: sha256:6744ace4f5f0813ac83e200ebfe2e1f8538c26be8cdbfa065e5c87a4f1a43fb8
-    published: 2026-12-04
+    digest: auto
+    published: "2026-12-07"
     manifest:
       manifest: v1
       id: svc-cms
-      version: 0.1.0
+      version: 0.2.0
       lang: go
       mount:
         path: /api/cms
@@ -35,11 +35,15 @@ versions:
           - GET /public/*
       auth:
         required: true
-        accept_service_tokens: []
+        accept_service_tokens:
+          - "*"
       permissions:
         needs_identity: true
+        calls:
+          - svc-audit:write
+          - svc-realtime:publish
       limits:
-        rate_per_minute: 120
+        rate_per_minute: 300
       roles:
         vocabulary:
           - name: admin
@@ -52,16 +56,39 @@ versions:
       exposes:
         scopes:
           - name: read
-            desc: 读取已发布内容
+            desc: 读取栏目与内容列表
+          - name: write
+            desc: 创建草稿与编审内容
+      open_api:
+        - { route: "GET /api/cms/contents", scope: read }
+        - { route: "POST /api/cms/contents", scope: write }
+      mcp_tools:
+        - name: cms.list_contents
+          desc: 查询当前租户 CMS 内容列表（含草稿、待审与已发布文章）
+          route: GET /api/cms/contents
+          scope: read
+        - name: cms.create_draft
+          desc: 在 CMS 中创建新的文章草稿（默认 draft 状态，安全不直接对外公开）
+          route: POST /api/cms/contents
+          scope: write
+        - name: cms.publish_content
+          desc: 将待审核文章正式对外发布上线（对外公开操作，触发人工审批闸门）
+          route: POST /api/cms/publish
+          scope: write
+          approval_required: true
       admin_ui:
         path: /console
         embed: true
-        title: CMS
+        title: 内容管理
       runtime:
         port: 8080
         health: /healthz
         env:
+          - CMS_DATABASE_URL
           - DATABASE_URL
+          - GATEWAY_URL
+          - PF_CLIENT_ID
+          - PF_CLIENT_SECRET
       data:
         database: pf_svc_cms
       test:

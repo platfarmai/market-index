@@ -1,0 +1,91 @@
+id: svc-scout
+title: 外部情报侦察与资讯提纯中心 (Scout Reader & Pipelines)
+desc: 融合 RSS/Atom/Sitemap、八爪鱼式列表→详情流水线、双层渲染 (HTTP 极速正文提纯 × 可选浏览器 CDP 沙箱) 与 robots.txt 合规护栏，一键输出 Clean Markdown 直通 svc-rag 与 svc-mesh。
+category: AI 与知识库
+icon: compass
+author: PlatFarm Official
+license: Apache-2.0
+repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-scout
+git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-scout"
+tags:
+  - reader
+  - rss
+  - sitemap
+  - markdown
+  - intelligence
+  - rag-ingest
+  - mcp
+highlights:
+  - "AI 原生正文降噪提纯：自动剥离导航/脚本/广告噪音，保留标题层级、代码块、表格与引用链接，省去大模型 70% 无效 Token"
+  - "三模采集流水线 DSL：内置 RSS/Atom/JSON Feed、XML Sitemap 与八爪鱼式『列表→详情正则发现 + CSS/正则字段抽取』"
+  - "双层自适应引擎：默认走 25MB 极速 HTTP Readability 通道（支持 ETag 304 增量缓存），遇纯前端 SPA 自动按需桥接外部浏览器渲染沙箱"
+  - "严格合规治理与生态联动：内置 robots.txt 遵守、域名日配额限速与反爬挑战即停告警；采集结果自动灌入 svc-rag、配图转存 svc-io 并暴露 MCP 工具"
+versions:
+  - version: 0.1.0
+    image: ghcr.io/platfarmai/svc-scout
+    digest: auto
+    published: "2026-12-07"
+    manifest:
+      manifest: v1
+      id: svc-scout
+      version: 0.1.0
+      lang: go
+      mount:
+        path: /api/scout
+        strip_path: false
+      auth:
+        required: true
+        accept_service_tokens:
+          - "*"
+      permissions:
+        needs_identity: true
+        calls:
+          - svc-rag:rag.write
+          - svc-io:io.write
+          - svc-ai:call
+          - svc-realtime:publish
+          - svc-audit:write
+      limits:
+        rate_per_minute: 600
+      roles:
+        vocabulary:
+          - { name: admin, desc: 管理资讯采集源、八爪鱼式抽取流水线与配额策略 }
+        bootstrap: platform-admin=admin
+      exposes:
+        scopes:
+          - { name: scout.read, desc: 查询已采集资讯情报与提取网页干净 Markdown }
+          - { name: scout.write, desc: 配置资讯源与触发采集任务 }
+      open_api:
+        - { route: "POST /api/scout/extract", scope: scout.read }
+        - { route: "GET /api/scout/items", scope: scout.read }
+      mcp_tools:
+        - name: scout.extract_url
+          desc: 合规提取公开网页高纯度 Clean Markdown、元数据与结构化字段
+          route: POST /api/scout/extract
+          scope: scout.read
+        - name: scout.list_items
+          desc: 检索当前租户已采集去重的行业资讯与站点情报列表
+          route: GET /api/scout/items
+          scope: scout.read
+        - name: scout.run_source
+          desc: 立即触发指定资讯订阅源增量巡检
+          route: POST /api/scout/sources/run
+          scope: scout.write
+      admin_ui:
+        path: /console
+        embed: true
+        title: 情报采集
+      runtime:
+        port: 8080
+        health: /healthz
+        env:
+          - SCOUT_DATABASE_URL
+          - DATABASE_URL
+          - SCOUT_BROWSER_URL
+          - GATEWAY_URL
+          - PF_CLIENT_ID
+          - PF_CLIENT_SECRET
+      data:
+        database: pf_svc_scout
+      test:
+        command: /contract-test
