@@ -51,11 +51,11 @@ plugins:
     git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-scout"
 
   - id: svc-realtime
-    title: 实时消息推送网关 (Realtime SSE & WS)
-    desc: 零外部依赖的浏览器 SSE + RFC 6455 WebSocket 实时长连接网关，支持 Last-Event-ID 断线消息回放与 Redis Pub/Sub 多机集群广播。
+    title: 多协议长连接与实时网关 (SSE / WS / TCP / gRPC / QUIC)
+    desc: 统一多协议长连接接入网关：一套多租户 Hub 同时承载浏览器 SSE、全双工 WebSocket、原生 TCP（NDJSON/长度前缀）、gRPC 双向流与 QUIC 流，内置房间 Presence 在线状态、上行 HTTP RPC 转发、Redis Pub/Sub 跨机广播与零依赖浏览器 SDK。
     category: 实时通信与网关
     icon: activity
-    tags: [websocket, sse, realtime, pubsub, push, redis, eventsource]
+    tags: [websocket, sse, tcp, grpc, quic, rpc, presence, realtime, pubsub, redis]
     repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-realtime
     git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-realtime"
 
@@ -76,6 +76,33 @@ plugins:
     tags: [encryption, ecdh, aes-gcm, anti-replay, webcrypto, security, tunnel]
     repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-crypto
     git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-crypto"
+
+  - id: svc-chain
+    title: 多链 RPC 容灾网关与区块索引底座 (ChainHub · Reorg-Safe)
+    desc: 100% 非托管多链只读 RPC 负载均衡池、纯 Go ABI 编解码与 ENS/SNS 域名解析、NFT/ERC-20 实时持仓核验及防分叉回滚 (Reorg-Safe) 合约事件监听器。
+    category: Web3 与区块链
+    icon: link
+    tags: [web3, blockchain, rpc-failover, evm, solana, ens, indexer, reorg-safe]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-chain
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-chain"
+
+  - id: svc-nftmail
+    title: NFT 身份动态路由与端到端加密邮箱 (NFTMail · E2EE)
+    desc: 资产即收件地址的 Web3 隐私信箱：发往 bayc-8888 等 NFT 身份的信件通过实时 ownerOf 自动追随最新持有人，内置持仓白名单与陌生人质押邮资防钓鱼门禁。
+    category: Web3 与区块链
+    icon: mail
+    tags: [web3, nft, email, e2ee, token-gated, anti-spam, encryption]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-nftmail
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-nftmail"
+
+  - id: svc-dex
+    title: 非托管 DEX 聚合路由与 EIP-712 链下订单簿 (DexEngine)
+    desc: 100% 非托管多链 Swap 最优路径聚合器 + 零 Gas 费 EIP-712 链下签名限价单/NFT 订单簿，服务端仅验签撮合并组装未签名原子交割 Calldata。
+    category: Web3 与区块链
+    icon: repeat
+    tags: [web3, dex, swap, eip-712, clob, orderbook, non-custodial, defai]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-dex
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-dex"
 
   - id: svc-cms
     title: 成员制内容管理 (CMS)
