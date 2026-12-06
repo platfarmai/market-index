@@ -1,0 +1,85 @@
+id: svc-mesh
+title: 零 Sidecar 智能体网格中枢 (Agent Mesh · MCP & A2A)
+desc: 汇聚全平台微服务为受控 MCP 工具，支持专职智能体编排、Google A2A 委派、OBO 租户防越权、最大跳数/预算熔断与高危操作人工审批闸门。
+category: AI 与知识库
+icon: share-2
+author: PlatFarm Official
+license: Apache-2.0
+repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-mesh
+git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-mesh"
+tags:
+  - agent-mesh
+  - mcp
+  - a2a
+  - multi-agent
+  - hitl
+  - guardrails
+  - orchestration
+highlights:
+  - "零 Sidecar 清单自发现：pctl sync 自动将平台各插件声明的 mcp_tools 与 open_api 汇聚为受 RBAC 管控的全局 MCP 工具目录"
+  - "MCP + Google A2A 双标准原生兼容：既可挂载进 Cursor / Claude / Antigravity，也支持总控 Supervisor 向专职子 Agent 语义路由委派"
+  - "四重企业级防失控护栏：OBO 用户租户强隔离 + 最小 Scope 降权 + 跳数/环路死循环熔断 (X-PF-Mesh-Hop) + 单任务额度硬上限"
+  - "高危工具人工审批闸门 (HITL)：退款、转账等高危调用自动挂起并经 svc-realtime 实时弹窗，管理员点击批准后方才放行执行"
+versions:
+  - version: 0.1.0
+    image: ghcr.io/platfarmai/svc-mesh
+    digest: auto
+    published: "2026-12-07"
+    manifest:
+      manifest: v1
+      id: svc-mesh
+      version: 0.1.0
+      lang: go
+      mount:
+        path: /api/mesh
+        strip_path: false
+        public_routes:
+          - GET /public/agent-card
+      auth:
+        required: true
+        accept_service_tokens:
+          - "*"
+      permissions:
+        needs_identity: true
+        calls:
+          - svc-ai:call
+          - svc-ai:cli
+          - svc-rag:rag.read
+          - svc-billing:charge
+          - svc-audit:write
+          - svc-realtime:publish
+          - svc-pay:pay.order.read
+          - svc-pay:pay.order.write
+          - svc-pay:pay.refund.write
+          - svc-sub:sub.read
+      limits:
+        rate_per_minute: 1200
+      roles:
+        vocabulary:
+          - { name: admin, desc: 管理智能体编队、MCP 工具策略与高危操作人工审批 }
+        bootstrap: platform-admin=admin
+      exposes:
+        scopes:
+          - { name: mesh.invoke, desc: 调用智能体网格 A2A 任务与受控 MCP 工具 }
+          - { name: mesh.manage, desc: 注册专职智能体与审批高危工具操作 }
+      open_api:
+        - { route: "POST /api/mesh/mcp", scope: mesh.invoke }
+        - { route: "POST /api/mesh/a2a/tasks", scope: mesh.invoke }
+      admin_ui:
+        path: /console
+        embed: true
+        title: 智能体网格
+      runtime:
+        port: 8080
+        health: /healthz
+        env:
+          - MESH_DATABASE_URL
+          - DATABASE_URL
+          - PF_MCP_CATALOG
+          - GATEWAY_URL
+          - PF_CLIENT_ID
+          - PF_CLIENT_SECRET
+      data:
+        database: pf_svc_mesh
+      test:
+        command: /contract-test

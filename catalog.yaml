@@ -5,6 +5,15 @@
 #   3. PlatFarm Admin Console -> Marketplace Tab
 
 plugins:
+  - id: svc-mesh
+    title: 零 Sidecar 智能体网格中枢 (Agent Mesh · MCP & A2A)
+    desc: 汇聚全平台微服务为受控 MCP 工具，支持专职智能体编排、Google A2A 委派、OBO 租户防越权、最大跳数/预算熔断与高危操作人工审批闸门。
+    category: AI 与知识库
+    icon: share-2
+    tags: [agent-mesh, mcp, a2a, multi-agent, hitl, guardrails, orchestration]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-mesh
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-mesh"
+
   - id: svc-pay
     title: 多渠道收付中心 (PayHub)
     desc: 统一封装 Stripe、PayPal、微信支付 v3、支付宝、彩虹易支付与零配置沙箱收银台，专注收款、原路退款、打款转账与主动查单。
@@ -40,6 +49,15 @@ plugins:
     tags: [websocket, sse, realtime, pubsub, push, redis, eventsource]
     repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-realtime
     git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-realtime"
+
+  - id: svc-io
+    title: 异步批量导入导出中心 (DataIO · 联动文件管理)
+    desc: 零阻塞后台异步批量导入导出引擎，原生支持 .xlsx / Excel 防乱码 CSV / JSONL，深度联动 svc-file 预签名直传直下、错误行报告归档与 svc-realtime 实时进度推送。
+    category: 数据与效率中台
+    icon: upload-cloud
+    tags: [import, export, xlsx, csv, jsonl, async, svc-file, s3]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-io
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-io"
 
   - id: svc-crypto
     title: 双向接口加密与防重放隧道 (CryptoShield)
