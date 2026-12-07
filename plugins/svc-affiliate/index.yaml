@@ -1,0 +1,103 @@
+id: svc-affiliate
+title: 推广裂变与订单分佣邀请中心 (Affiliate & Referral Hub)
+desc: 面向电商、游戏与 SaaS 独立站的推广裂变分佣引擎：支持专属邀请码/短链点击归因、防自邀与同 IP 24h 哈希防刷熔断、注册奖励、首单额外奖励、订单比例分佣 (bps) 与退款冷静期追回 (Clawback)，自动联动 svc-billing 发金币与 svc-lottery 发抽奖券。
+category: 营销与增长
+icon: users
+author: PlatFarm Official
+license: Apache-2.0
+repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-affiliate
+git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-affiliate"
+tags:
+  - affiliate
+  - referral
+  - commission
+  - viral-growth
+  - anti-fraud
+  - clawback
+highlights:
+  - "全链路邀请归因：支持 ?ref=<code> 点击追踪、注册自动绑定、首单补绑与自定义推广短名，推广员自助查看点击、受邀人数与收益明细"
+  - "零明文 PII 反作弊风控：自邀硬拦截、单账号终身唯一绑定、客户端 IP + 租户盐 SHA-256 哈希 24 小时注册速率上限自动熔断"
+  - "冷静期结算与退款追回：支持即时结算或 N 小时防退单冻结窗口，订单发生退款自动标记 clawed_back 阻断佣金流失，到期自动发放金币与抽奖次数"
+versions:
+  - version: 0.1.0
+    image: ghcr.io/platfarmai/svc-affiliate
+    digest: auto
+    published: "2026-12-07"
+    manifest:
+      manifest: v1
+      id: svc-affiliate
+      version: 0.1.0
+      lang: go
+      mount:
+        path: /api/affiliate
+        strip_path: false
+        public_routes:
+          - GET /console/*
+          - POST /public/click
+      auth:
+        required: true
+        accept_service_tokens:
+          - "*"
+      permissions:
+        needs_identity: true
+        optional_calls:
+          - svc-billing:topup
+          - svc-lottery:lottery.grant
+          - svc-audit:write
+          - svc-notify:send
+      limits:
+        rate_per_minute: 1200
+      roles:
+        vocabulary:
+          - { name: admin, desc: 管理当前租户推广分佣计划、推广员状态、风控阈值及手动结算与追回奖励 }
+          - { name: promoter, desc: 自助获取专属邀请码、查看个人推广点击、受邀转化与佣金奖励流水 }
+        bootstrap: platform-admin=admin
+      exposes:
+        scopes:
+          - { name: affiliate.read, desc: 查询推广分佣规则、推广员数据、邀请归因与奖励结算流水 }
+          - { name: affiliate.bind, desc: 绑定新注册受邀用户与推广邀请码归因关系 }
+          - { name: affiliate.write, desc: 上报订单支付分佣转化、订单退款追回与触发到期奖励结算 }
+          - { name: affiliate.admin, desc: 配置当前租户推广分佣计划参数与管控推广员状态 }
+      open_api:
+        - { route: "GET /api/affiliate/program", scope: affiliate.read }
+        - { route: "POST /api/affiliate/bind", scope: affiliate.bind }
+        - { route: "POST /api/affiliate/conversions/order", scope: affiliate.write }
+        - { route: "POST /api/affiliate/conversions/refund", scope: affiliate.write }
+        - { route: "GET /api/affiliate/promoters", scope: affiliate.read }
+        - { route: "GET /api/affiliate/rewards", scope: affiliate.read }
+      mcp_tools:
+        - name: affiliate.get_program
+          desc: 查询当前租户的推广裂变与分佣计划配置
+          route: GET /api/affiliate/program
+          scope: affiliate.read
+        - name: affiliate.record_order
+          desc: 上报已支付订单并计算推广分佣与首单奖励（需人工审批确认）
+          route: POST /api/affiliate/conversions/order
+          scope: affiliate.write
+          approval_required: true
+        - name: affiliate.list_rewards
+          desc: 查询当前租户下的推广注册奖励与订单分佣结算流水
+          route: GET /api/affiliate/rewards
+          scope: affiliate.read
+      admin_ui:
+        path: /console
+        embed: true
+        title: 推广裂变与分佣
+      runtime:
+        port: 8080
+        health: /healthz
+        outbound_proxy: optional
+        env:
+          - AFFILIATE_DATABASE_URL
+          - DATABASE_URL
+          - JWT_PUBLIC_KEY_FILE
+          - GATEWAY_URL
+          - PF_CLIENT_ID
+          - PF_CLIENT_SECRET
+          - AFFILIATE_IP_HASH_SALT
+          - AFFILIATE_WORKER_INTERVAL
+      data:
+        database: pf_svc_affiliate
+        schema: svc_affiliate
+      test:
+        command: /contract-test

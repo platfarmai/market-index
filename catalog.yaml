@@ -186,13 +186,49 @@ plugins:
     git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-vision"
 
   - id: svc-seo
-    title: SEO 收录推送与多平台服务端转化回传中心 (SEOHub & CAPI)
-    desc: 二合一极简增长上报引擎：打通 IndexNow (Bing/Yandex/Naver)、Google Indexing/Sitemap、FB 卡片预热与 Google/Bing/Meta 服务端转化回传 CAPI，内置免拦截每步停留采集、Hub/Relay 双模式与 svc-ads 智能镜像。
+    title: SEO 收录推送、服务端转化回传与单客轨迹 AI 诊断 (SEOHub & CAPI)
+    desc: 三位一体极简增长引擎：打通 IndexNow (Bing/Yandex/Naver)、Google Indexing/Sitemap、FB 卡片预热与 Google/Bing/Meta 服务端转化回传 CAPI，内置免拦截单客逐页停留回放、svc-ai 诊断、Hub/Relay 双模式与 svc-ads 智能镜像。
     category: 营销与增长
     icon: trending-up
-    tags: [seo, indexnow, google-indexing, capi, meta-capi, bing-uet, ga4, attribution]
+    tags: [seo, indexnow, google-indexing, capi, meta-capi, bing-uet, session-replay, ai-cro]
     repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-seo
     git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-seo"
+
+  - id: svc-lottery
+    title: 每日免费抽奖与加权奖池次数中心 (LuckyWheel & Ticket Hub)
+    desc: 零重复钱包的通用活动转盘与抽奖券账本引擎：支持每日免费额度、外部奖励幂等赠券接口、crypto/rand 加权概率与限量奖品并发防超发锁，中奖自动联动 svc-billing 发放金币。
+    category: 营销与增长
+    icon: gift
+    tags: [lottery, lucky-wheel, gamification, daily-spin, tickets, growth]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-lottery
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-lottery"
+
+  - id: svc-affiliate
+    title: 推广裂变与订单分佣邀请中心 (Affiliate & Referral Hub)
+    desc: 支持专属邀请码/短链点击归因、防自邀与同 IP 24h 哈希防刷熔断、注册/首单/订单比例分佣 (bps) 与退款冷静期追回 (Clawback)，自动联动 svc-billing 发金币与 svc-lottery 发抽奖券。
+    category: 营销与增长
+    icon: users
+    tags: [affiliate, referral, commission, viral-growth, anti-fraud, clawback]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-affiliate
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-affiliate"
+
+  - id: svc-bounty
+    title: UGC 视频宣发悬赏与互动梯度发奖中心 (Creator Bounty Hub)
+    desc: 按活动签发唯一防冒领口令 (#PF-XXXXXX)、多平台视频 ID 唯一去重、合规提取公开点赞/转发指标（遇反爬挑战转截图复核），按点赞/转发里程碑差额补发固定金币与抽奖次数。
+    category: 营销与增长
+    icon: award
+    tags: [bounty, ugc, creator, tiktok, youtube, social-marketing, rewards]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-bounty
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-bounty"
+
+  - id: svc-reviews
+    title: Trustpilot 口碑评价同步、自动邀评与核验发奖中心 (ReviewHub)
+    desc: 同源毫秒级缓存评分与精选好评墙（自动输出 Schema.org AggregateRating SEO JSON-LD，免慢速外链 iframe）、订单完结自动生成邀评链接（零明文客户邮箱落库），核验真实评价自动发固定金币与抽奖次数。
+    category: 营销与增长
+    icon: star
+    tags: [trustpilot, reviews, social-proof, seo-jsonld, ecommerce, rewards]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-reviews
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-reviews"
 
   - id: svc-ads
     title: 多站点增长归因与投放 (Ads & Telemetry)

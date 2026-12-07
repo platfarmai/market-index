@@ -1,0 +1,106 @@
+id: svc-reviews
+title: Trustpilot 口碑评价同步、自动邀评与核验发奖中心 (ReviewHub)
+desc: 面向海外独立站的 Trustpilot 口碑闭环插件：同源毫秒级缓存评分与精选好评墙（自动输出 Schema.org AggregateRating SEO JSON-LD，免第三方慢速 iframe）、订单完结自动生成邀评链接（零明文客户邮箱落库），经 API/Webhook 核验真实订单评价后自动发放固定金币与抽奖次数。
+category: 营销与增长
+icon: star
+author: PlatFarm Official
+license: Apache-2.0
+repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-reviews
+git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-reviews"
+tags:
+  - trustpilot
+  - reviews
+  - social-proof
+  - seo-jsonld
+  - ecommerce
+  - rewards
+highlights:
+  - "零阻塞首屏好评墙 + SEO 结构化数据：同源 ETag 接口输出 TrustScore、星级分布、精选好评与 Schema.org AggregateRating JSON-LD，彻底告别拖慢 LCP 的外链 iframe"
+  - "履约后自动邀评且零明文 PII：买家邮箱仅在内存完成 SHA-256 哈希，自动绑定 referenceId=order_no 调用 Trustpilot Invitation API 并联动 svc-notify 发信"
+  - "真实评价核验自动发奖：支持 Trustpilot API 同步与常量时间 Webhook 验签，匹配订单号幂等调用 svc-billing 发固定金币与 svc-lottery 发抽奖次数"
+versions:
+  - version: 0.1.0
+    image: ghcr.io/platfarmai/svc-reviews
+    digest: auto
+    published: "2026-12-07"
+    manifest:
+      manifest: v1
+      id: svc-reviews
+      version: 0.1.0
+      lang: go
+      mount:
+        path: /api/reviews
+        strip_path: false
+        public_routes:
+          - GET /console/*
+          - GET /public/*
+          - OPTIONS /public/*
+          - POST /public/webhook/*
+      auth:
+        required: true
+        accept_service_tokens:
+          - "*"
+      permissions:
+        needs_identity: true
+        optional_calls:
+          - svc-config:read
+          - svc-config:write
+          - svc-billing:topup
+          - svc-lottery:lottery.grant
+          - svc-notify:send
+          - svc-audit:write
+      limits:
+        rate_per_minute: 1200
+      roles:
+        vocabulary:
+          - { name: admin, desc: 管理当前租户 Trustpilot 站点凭证、Webhook 密钥、精选评价与核验发奖策略 }
+          - { name: operator, desc: 查看站点评价与邀评流水、发起订单邀评及手动触发 Trustpilot 同步 }
+        bootstrap: platform-admin=admin
+      exposes:
+        scopes:
+          - { name: reviews.read, desc: 查询 Trustpilot 站点口碑汇总、评价明细与脱敏订单邀评流水 }
+          - { name: reviews.invite, desc: 订单完成后创建 Trustpilot 邀评链接并可选触发邀评邮件通知 }
+          - { name: reviews.sync, desc: 触发站点 Trustpilot 评分与评价增量同步及已验证订单奖励结算 }
+          - { name: reviews.admin, desc: 创建、更新、删除 Trustpilot 站点、轮换 Webhook 密钥与管理精选评价 }
+      open_api:
+        - { route: "GET /api/reviews/units", scope: reviews.read }
+        - { route: "GET /api/reviews/units/*", scope: reviews.read }
+        - { route: "GET /api/reviews/items", scope: reviews.read }
+        - { route: "POST /api/reviews/invitations", scope: reviews.invite }
+        - { route: "POST /api/reviews/units/*/sync", scope: reviews.sync }
+      mcp_tools:
+        - name: reviews.get_summary
+          desc: 查询指定站点的 Trustpilot 口碑评分汇总与精选评价
+          route: GET /api/reviews/units/:siteKey
+          scope: reviews.read
+        - name: reviews.create_invitation
+          desc: 为已完成订单生成 Trustpilot 专属邀评链接（零明文客户邮箱入库）
+          route: POST /api/reviews/invitations
+          scope: reviews.invite
+        - name: reviews.sync_unit
+          desc: 从 Trustpilot API 同步指定站点的最新评分与评价并触发匹配订单奖励
+          route: POST /api/reviews/units/:siteKey/sync
+          scope: reviews.sync
+      admin_ui:
+        path: /console
+        embed: true
+        title: 口碑评价中心 (Trustpilot)
+      runtime:
+        port: 8080
+        health: /healthz
+        outbound_proxy: optional
+        env:
+          - REVIEWS_DATABASE_URL
+          - DATABASE_URL
+          - JWT_PUBLIC_KEY_FILE
+          - GATEWAY_URL
+          - PF_CLIENT_ID
+          - PF_CLIENT_SECRET
+          - REVIEWS_VAULT_KEY
+          - REVIEWS_TP_API_BASE_URL
+          - REVIEWS_TP_INVITATIONS_BASE_URL
+      data:
+        database: pf_svc_reviews
+        schema: svc_reviews
+      test:
+        command: /contract-test
