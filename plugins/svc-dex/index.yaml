@@ -22,14 +22,14 @@ highlights:
   - 多跳 AMM 最优路由与风控护栏：内置多池多跳恒定乘积寻优与外部聚合器桥接，强制执行最大滑点上限 (<=5%)、高价格冲击熔断与路由合约白名单校验
   - 原生 DeFAI 智能体协同 (svc-mesh)：AI 智能体可自动比价寻优并准备交易载荷，在广播前通过 approval_required 闸门交由人类钱包最终确认
 versions:
-  - version: 0.1.0
+  - version: 0.1.1
     image: ghcr.io/platfarmai/svc-dex
-    digest: sha256:cedadbcec8b193a7d95a4d4dcbf2ebfa009665614a471e4f6ff0d3031605f4d2
+    digest: auto
     published: 2026-12-07
     manifest:
       manifest: v1
       id: svc-dex
-      version: 0.1.0
+      version: 0.1.1
       lang: go
       mount:
         path: /api/dex
@@ -42,9 +42,8 @@ versions:
           - "*"
       permissions:
         needs_identity: true
-        calls:
-          - svc-audit:write
         optional_calls:
+          - svc-audit:write
           - svc-chain:chain.read
           - svc-realtime:publish
       limits:

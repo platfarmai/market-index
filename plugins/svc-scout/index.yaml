@@ -21,14 +21,14 @@ highlights:
   - 双层自适应引擎：默认走 25MB 极速 HTTP Readability 通道（支持 ETag 304 增量缓存），遇纯前端 SPA 自动按需桥接外部浏览器渲染沙箱
   - 严格合规治理与生态联动：内置 robots.txt 遵守、域名日配额限速与反爬挑战即停告警；采集结果自动灌入 svc-rag、配图转存 svc-io 并暴露 MCP 工具
 versions:
-  - version: 0.1.0
+  - version: 0.1.1
     image: ghcr.io/platfarmai/svc-scout
-    digest: sha256:5092bd95e527b0780dac93e28c6b24c293cf003257b363e127b0807f85829ca2
+    digest: auto
     published: 2026-12-07
     manifest:
       manifest: v1
       id: svc-scout
-      version: 0.1.0
+      version: 0.1.1
       lang: go
       mount:
         path: /api/scout
@@ -39,9 +39,8 @@ versions:
           - "*"
       permissions:
         needs_identity: true
-        calls:
-          - svc-audit:write
         optional_calls:
+          - svc-audit:write
           - svc-rag:rag.write
           - svc-io:io.write
           - svc-ai:call
