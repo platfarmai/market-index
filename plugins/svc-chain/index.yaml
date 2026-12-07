@@ -43,9 +43,10 @@ versions:
       permissions:
         needs_identity: true
         calls:
-          - svc-realtime:publish
           - svc-audit:write
           - svc-config:read
+        optional_calls:
+          - svc-realtime:publish
       limits:
         rate_per_minute: 1200
       roles:

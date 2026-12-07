@@ -1,0 +1,106 @@
+id: svc-catalog
+title: 商品目录、阶梯锁价与原子库存预占中心 (CatalogEngine)
+desc: 通用多租户 SKU 商品目录（实物/数字/SaaS/组合包）、零浮点微元整数定价、阶梯批量折扣、HMAC 限时锁价令牌与防超卖原子库存预占，可选直连 svc-pay 收单与 svc-io 批量导入导出。
+category: 支付与商业化
+icon: shopping-bag
+author: PlatFarm Official
+license: Apache-2.0
+repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-catalog
+git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-catalog"
+tags:
+  - catalog
+  - sku
+  - pricing
+  - inventory
+  - reservation
+  - quote
+  - ecommerce
+highlights:
+  - "零浮点微元整数定价与阶梯折扣：1 USD = 1,000,000 micros 精确算账，原生支持按数量阶梯自动折算"
+  - "无状态防篡改限时锁价令牌 (q1.*)：HMAC-SHA256 签名绑定单价与数量，客户端零改价可能、超时自动作废"
+  - "防超卖原子库存预占与收银闭环：单装支持完整预占/核销/释放闭环；加装 svc-pay 自动解锁多渠道收银与付款回调核销"
+  - "全生态松耦合增强：加装 svc-io 解锁 .xlsx 批量上下架，加装 svc-scout 解锁外部商品页自动同步与锁价保护"
+versions:
+  - version: 0.1.0
+    image: ghcr.io/platfarmai/svc-catalog
+    digest: auto
+    published: "2026-12-07"
+    manifest:
+      manifest: v1
+      id: svc-catalog
+      version: 0.1.0
+      lang: go
+      mount:
+        path: /api/catalog
+        strip_path: false
+        public_routes:
+          - GET /public/*
+          - POST /public/quote
+          - POST /public/quote/verify
+          - POST /webhooks/*
+      auth:
+        required: true
+        accept_service_tokens:
+          - "*"
+      permissions:
+        needs_identity: true
+        calls:
+          - svc-config:read
+          - svc-audit:write
+        optional_calls:
+          - svc-pay:pay.order.write
+          - svc-io:io.write
+          - svc-io:io.read
+          - svc-scout:scout.read
+      limits:
+        rate_per_minute: 1200
+      roles:
+        vocabulary:
+          - { name: admin, desc: 管理商品目录、SKU 微元定价、阶梯折扣、同步规则与批量导入导出 }
+          - { name: operator, desc: 调整库存、释放预占单与发起锁价试算 }
+        bootstrap: platform-admin=admin
+      exposes:
+        scopes:
+          - { name: catalog.read, desc: 查询商品目录、SKU 价格、阶梯折扣与预占状态 }
+          - { name: catalog.write, desc: 维护商品、SKU、同步规则及触发导入导出与情报同步 }
+          - { name: catalog.reserve, desc: 基于已签发锁价令牌执行原子库存预占、释放或直连收银台下单 }
+      open_api:
+        - { route: "GET /api/catalog/public/items", scope: catalog.read }
+        - { route: "POST /api/catalog/public/quote", scope: catalog.read }
+        - { route: "POST /api/catalog/reservations", scope: catalog.reserve }
+      mcp_tools:
+        - name: catalog.list_items
+          desc: 查询指定门店/租户下的在售商品目录、SKU 微元单价与阶梯折扣表
+          route: GET /api/catalog/public/items
+          scope: catalog.read
+        - name: catalog.quote_price
+          desc: 计算微元整数总价与阶梯折扣并签发限时防篡改锁价令牌
+          route: POST /api/catalog/public/quote
+          scope: catalog.read
+        - name: catalog.trigger_import
+          desc: 触发异步批量导入商品与 SKU 目录
+          route: POST /api/catalog/io/import
+          scope: catalog.write
+        - name: catalog.checkout_quote
+          desc: 核验限时锁价令牌、原子预占库存并创建收银台支付订单
+          route: POST /api/catalog/checkout
+          scope: catalog.reserve
+          approval_required: true
+      admin_ui:
+        path: /console
+        embed: true
+        title: 商品与锁价
+      runtime:
+        port: 8080
+        health: /healthz
+        env:
+          - CATALOG_DATABASE_URL
+          - DATABASE_URL
+          - CATALOG_QUOTE_SECRET
+          - GATEWAY_URL
+          - PF_CLIENT_ID
+          - PF_CLIENT_SECRET
+      data:
+        database: pf_svc_catalog
+      test:
+        command: /contract-test

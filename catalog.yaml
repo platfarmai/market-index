@@ -32,6 +32,15 @@ plugins:
     repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-sub
     git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-sub"
 
+  - id: svc-catalog
+    title: 商品目录、阶梯锁价与原子库存预占中心 (CatalogEngine)
+    desc: 通用多租户 SKU 商品目录（实物/数字/SaaS/组合包）、零浮点微元整数定价、阶梯批量折扣、HMAC 限时锁价令牌与防超卖原子库存预占，可选直连 svc-pay 收单与 svc-io 批量导入导出。
+    category: 支付与商业化
+    icon: shopping-bag
+    tags: [catalog, sku, pricing, inventory, reservation, quote, ecommerce]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-catalog
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-catalog"
+
   - id: svc-rag
     title: 企业知识库与混合检索中心 (RAG Hub)
     desc: 多租户文档智能切片、双模向量化（OpenAI/svc-ai + 零依赖本地语义哈希回退）与 BM25 × Vector RRF 混合召回引擎，免额外部署重型向量库。
@@ -58,6 +67,42 @@ plugins:
     tags: [websocket, sse, tcp, grpc, quic, rpc, presence, realtime, pubsub, redis]
     repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-realtime
     git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-realtime"
+
+  - id: svc-connect
+    title: 第三方平台连接器与共享 Token / Webhook 扇出中枢 (ConnectHub)
+    desc: 统一托管微信公众号、企业微信/微信客服、飞书/Lark 与 Discord 连接器：凭证零明文落库（托管于 svc-config）、Single-Flight 分布式共享 access_token 与单 URL 验签解密多下游扇出。
+    category: 实时通信与网关
+    icon: plug
+    tags: [connector, wechat, wecom, feishu, lark, discord, webhook, token-hub]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-connect
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-connect"
+
+  - id: svc-relay
+    title: 全渠道客户消息中转台与网页在线客服组件 (OmniRelay)
+    desc: 将微信客服 (sync_msg 游标拉取)、飞书机器人、Discord Bot 与零依赖嵌入式网页客服挂件 (widget.js) 归一化为统一多租户会话流，支持单装独立 LiveChat 与加装 svc-connect 全渠道联动。
+    category: 实时通信与网关
+    icon: message-circle
+    tags: [omnichannel, livechat, wechat-kf, feishu, discord, customer-messaging, relay]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-relay
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-relay"
+
+  - id: svc-edge
+    title: 零 VPN 异地边缘算力反向连接器 (EdgeLink · 443 WSS)
+    desc: 参考 Kubernetes Konnectivity 与 GitHub Runner 架构的应用层反向多路复用连接器：无需虚拟网卡特权、零 UDP 打洞扫描、零局域网横向暴露，一条标准 HTTPS/WSS 443 出站长连接安全纳管校内/家宽/异地 GPU 与边缘服务。
+    category: 实时通信与网关
+    icon: radio
+    tags: [edge, connector, hybrid-cloud, wss-tunnel, gpu-worker, ollama, zero-trust]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-edge
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-edge"
+
+  - id: svc-desk
+    title: 智能客服座席与 SLA 履约工单工作台 (DeskPro · AI Copilot)
+    desc: 多租户客服路由与履约交付中枢：支持最小负载/轮询派单与原子抢单、svc-file 强制交付凭证闸门、免登访客进度追踪，并可按需联动 svc-relay 全渠道收件、svc-rag×svc-ai 智能回复草稿与 svc-pay 按比例原路退款。
+    category: 数据与效率中台
+    icon: headphones
+    tags: [helpdesk, customer-support, ticket, sla, ai-copilot, omnichannel, refund]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-desk
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-desk"
 
   - id: svc-io
     title: 异步批量导入导出中心 (DataIO · 联动文件管理)
@@ -112,6 +157,15 @@ plugins:
     tags: [cms, content, rbac, editorial, portal, blog]
     repo: https://github.com/platfarmai/platfarm-cms
     git_install: "git clone https://github.com/platfarmai/platfarm-cms.git && pctl install ./platfarm-cms"
+
+  - id: svc-domains
+    title: 多租户白标自定义域名与自动 TLS 证书中心 (DomainHub)
+    desc: 面向多租户 SaaS、内容门户与独立站的自定义域名引擎：支持 Cloudflare for SaaS 自动签发/续期 TLS 证书、DNS CNAME 权属校验与按访问 Host 秒级解析品牌主题及 SEO 元数据。
+    category: 内容与门户
+    icon: globe
+    tags: [domains, custom-domain, cloudflare, tls, ssl, whitelabel, multi-tenant, seo]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-domains
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-domains"
 
   - id: svc-gitpulse
     title: 研发效能与代码脉搏 (GitPulse)

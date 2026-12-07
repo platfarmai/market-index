@@ -41,12 +41,14 @@ versions:
           - "*"
       permissions:
         needs_identity: true
+        calls_mcp_catalog: true
         calls:
           - svc-ai:call
+          - svc-audit:write
+        optional_calls:
           - svc-ai:cli
           - svc-rag:rag.read
           - svc-billing:charge
-          - svc-audit:write
           - svc-realtime:publish
           - svc-pay:pay.order.read
           - svc-pay:pay.order.write

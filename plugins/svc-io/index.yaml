@@ -43,8 +43,9 @@ versions:
         calls:
           - svc-file:read
           - svc-file:write
-          - svc-realtime:publish
           - svc-audit:write
+        optional_calls:
+          - svc-realtime:publish
       limits:
         rate_per_minute: 600
       roles:

@@ -42,13 +42,15 @@ versions:
       permissions:
         needs_identity: true
         calls:
-          - svc-chain:chain.read
           - svc-billing:charge
           - svc-billing:topup
+          - svc-billing:hold
           - svc-file:write
           - svc-file:read
-          - svc-realtime:publish
           - svc-audit:write
+        optional_calls:
+          - svc-chain:chain.read
+          - svc-realtime:publish
       limits:
         rate_per_minute: 300
       roles:
