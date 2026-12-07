@@ -1,0 +1,108 @@
+id: svc-seo
+title: SEO 收录推送与多平台服务端转化回传中心 (SEOHub & CAPI)
+desc: 二合一极简增长上报引擎：一站打通 IndexNow (Bing/Yandex/Naver)、Google Indexing API/Sitemap、Facebook 分享卡片预热，以及 GA4 MP、Google Ads、Bing UET、Meta CAPI 服务端转化回传；内置免 AdBlock 探针、每步真实停留时长采集、Hub/Relay 双模式与 svc-ads 智能旁路镜像。
+category: 营销与增长
+icon: trending-up
+author: PlatFarm Official
+license: Apache-2.0
+repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-seo
+git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-seo"
+tags:
+  - seo
+  - indexnow
+  - google-indexing
+  - capi
+  - meta-capi
+  - bing-uet
+  - ga4
+  - attribution
+highlights:
+  - "URL 收录与社媒预热秒推：内置 IndexNow 批量推送（自动托管 <key>.txt 校验文件）、Google Indexing API v3 / Search Console Sitemap Ping 与 Facebook Graph OG 卡片刷新"
+  - "全渠道免拦截服务端转化 CAPI：原生捕获 gclid/gbraid/wbraid/msclkid/fbclid/ttclid/_fbp/_fbc 及每步真实停留时长 dwell_ms，内存即刻 SHA-256 哈希 PII（零明文入库），直推 Google / Bing / Meta"
+  - "中心 Hub + 业务站 Relay 双模合一：既可部署在中心端统一纳管多站密钥并智能旁路喂给 svc-ads（自动隔离非 Google 点击防污染 gclid），也可装在业务站同源免拦截采集后加密转发至中心"
+versions:
+  - version: 0.1.0
+    image: ghcr.io/platfarmai/svc-seo
+    digest: auto
+    published: "2026-12-07"
+    manifest:
+      manifest: v1
+      id: svc-seo
+      version: 0.1.0
+      lang: go
+      mount:
+        path: /api/seo
+        strip_path: false
+        public_routes:
+          - GET /console/*
+          - GET /public/init.js
+          - GET /public/indexnow/*
+          - POST /public/collect
+          - OPTIONS /public/collect
+          - POST /public/ingest
+      auth:
+        required: true
+        accept_service_tokens:
+          - "*"
+      permissions:
+        needs_identity: true
+        optional_calls:
+          - svc-config:read
+          - svc-config:write
+          - svc-audit:write
+          - svc-ads:ingest
+          - svc-realtime:publish
+      limits:
+        rate_per_minute: 1200
+      roles:
+        vocabulary:
+          - { name: admin, desc: 管理当前租户 SEO 站点、渠道密钥、签发上报令牌及执行收录推送与转化重放 }
+          - { name: operator, desc: 查看站点与投递队列、推送 URL 收录、测试转化回传与触发队列重试 }
+        bootstrap: platform-admin=admin
+      exposes:
+        scopes:
+          - { name: seo.read, desc: 查询 SEO 站点脱敏配置与多渠道投递队列记录 }
+          - { name: seo.push, desc: 推送 URL 收录/社媒预热、上报服务端转化事件与触发队列执行/重试 }
+          - { name: seo.admin, desc: 创建、更新、删除 SEO 站点及轮换上报令牌与渠道密钥 }
+      open_api:
+        - { route: "GET /api/seo/sites", scope: seo.read }
+        - { route: "POST /api/seo/urls", scope: seo.push }
+        - { route: "POST /api/seo/conversions", scope: seo.push }
+        - { route: "GET /api/seo/deliveries", scope: seo.read }
+      mcp_tools:
+        - name: seo.push_urls
+          desc: 向指定站点的已启用搜索引擎与社媒渠道（IndexNow / Google Indexing / Sitemap / Facebook OG Scrape 或 Relay 中心）批量推送 URL 收录与缓存刷新
+          route: POST /api/seo/urls
+          scope: seo.push
+        - name: seo.report_conversion
+          desc: 上报多平台服务端转化事件（内存 SHA-256 哈希零明文落库，分发至 GA4 MP / Google Ads / Bing CAPI / Meta CAPI / Relay 或 svc-ads 镜像）
+          route: POST /api/seo/conversions
+          scope: seo.push
+        - name: seo.list_deliveries
+          desc: 查询当前租户下的 URL 收录与转化回传投递队列、HTTP 状态码与重试诊断记录
+          route: GET /api/seo/deliveries
+          scope: seo.read
+      admin_ui:
+        path: /console
+        embed: true
+        title: SEO 与转化上报
+      runtime:
+        port: 8080
+        health: /healthz
+        outbound_proxy: optional
+        env:
+          - SEO_DATABASE_URL
+          - DATABASE_URL
+          - JWT_PUBLIC_KEY_FILE
+          - GATEWAY_URL
+          - PF_CLIENT_ID
+          - PF_CLIENT_SECRET
+          - PF_OUTBOUND_PROXY
+          - SEO_VAULT_KEY
+          - SEO_ADS_INTERNAL_URL
+          - SEO_WORKER_INTERVAL
+      data:
+        database: pf_svc_seo
+        schema: svc_seo
+      test:
+        command: /contract-test

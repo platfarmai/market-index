@@ -185,6 +185,15 @@ plugins:
     repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-vision
     git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-vision"
 
+  - id: svc-seo
+    title: SEO 收录推送与多平台服务端转化回传中心 (SEOHub & CAPI)
+    desc: 二合一极简增长上报引擎：打通 IndexNow (Bing/Yandex/Naver)、Google Indexing/Sitemap、FB 卡片预热与 Google/Bing/Meta 服务端转化回传 CAPI，内置免拦截每步停留采集、Hub/Relay 双模式与 svc-ads 智能镜像。
+    category: 营销与增长
+    icon: trending-up
+    tags: [seo, indexnow, google-indexing, capi, meta-capi, bing-uet, ga4, attribution]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-seo
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-seo"
+
   - id: svc-ads
     title: 多站点增长归因与投放 (Ads & Telemetry)
     desc: 轻量级前端埋点采集、跨页面漏斗转化、购买事件归因、时序报表与多站点商业广告位管理插件。
