@@ -6,7 +6,7 @@ icon: headphones
 author: PlatFarm Official
 license: Apache-2.0
 repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-desk
-git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-desk"
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-desk
 tags:
   - helpdesk
   - customer-support
@@ -16,15 +16,15 @@ tags:
   - omnichannel
   - refund
 highlights:
-  - "座席负载路由与原子抢单池：支持技能标签匹配、least_loaded 最小负载自动派单与防并发冲突抢单/转单"
-  - "SLA 履约工单与强制交付凭证闸门：结单强制核验 svc-file 归档凭证，支持签发免登录能力令牌供客户自助查单确认"
-  - "AI Copilot 知识库溯源草稿：加装 svc-rag 与 svc-ai 后一键生成带知识库引用链接的客服回复建议（未装自动确定性降级）"
-  - "防超退行锁按比例退款：联动 svc-pay /v1 退款接口按未履约比例精确退回，并通过 approval_required 接入智能体人工审批"
+  - 座席负载路由与原子抢单池：支持技能标签匹配、least_loaded 最小负载自动派单与防并发冲突抢单/转单
+  - SLA 履约工单与强制交付凭证闸门：结单强制核验 svc-file 归档凭证，支持签发免登录能力令牌供客户自助查单确认
+  - AI Copilot 知识库溯源草稿：加装 svc-rag 与 svc-ai 后一键生成带知识库引用链接的客服回复建议（未装自动确定性降级）
+  - 防超退行锁按比例退款：联动 svc-pay /v1 退款接口按未履约比例精确退回，并通过 approval_required 接入智能体人工审批
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-desk
-    digest: auto
-    published: "2026-12-07"
+    digest: sha256:23de984450b60831f1671f55692c6dd1c9685d3aa963c5cab0f3a00d73f15de8
+    published: 2026-12-07
     manifest:
       manifest: v1
       id: svc-desk
@@ -56,20 +56,30 @@ versions:
         rate_per_minute: 1200
       roles:
         vocabulary:
-          - { name: admin, desc: 管理客服队列、座席技能、SLA 规则、工单凭证策略与发起退款 }
-          - { name: agent, desc: 切换座席状态、抢单/转单/回复会话、推进履约进度与上传交付凭证 }
+          - name: admin
+            desc: 管理客服队列、座席技能、SLA 规则、工单凭证策略与发起退款
+          - name: agent
+            desc: 切换座席状态、抢单/转单/回复会话、推进履约进度与上传交付凭证
         bootstrap: platform-admin=admin
       exposes:
         scopes:
-          - { name: desk.read, desc: 查询座席、队列、会话消息与 SLA 履约工单详情 }
-          - { name: desk.write, desc: 创建或配置队列、座席与 SLA 履约工单 }
-          - { name: desk.agent, desc: 执行座席上线、会话抢单/转单/回复/结单、AI 草稿与工单履约交付 }
-          - { name: desk.refund, desc: 按未履约比例或指定金额通过 svc-pay 发起工单退款 }
+          - name: desk.read
+            desc: 查询座席、队列、会话消息与 SLA 履约工单详情
+          - name: desk.write
+            desc: 创建或配置队列、座席与 SLA 履约工单
+          - name: desk.agent
+            desc: 执行座席上线、会话抢单/转单/回复/结单、AI 草稿与工单履约交付
+          - name: desk.refund
+            desc: 按未履约比例或指定金额通过 svc-pay 发起工单退款
       open_api:
-        - { route: "GET /api/desk/tickets", scope: desk.read }
-        - { route: "POST /api/desk/tickets", scope: desk.write }
-        - { route: "POST /api/desk/conversations/*/ai-draft", scope: desk.agent }
-        - { route: "POST /api/desk/tickets/*/refund", scope: desk.refund }
+        - route: GET /api/desk/tickets
+          scope: desk.read
+        - route: POST /api/desk/tickets
+          scope: desk.write
+        - route: POST /api/desk/conversations/*/ai-draft
+          scope: desk.agent
+        - route: POST /api/desk/tickets/*/refund
+          scope: desk.refund
       mcp_tools:
         - name: desk.list_tickets
           desc: 查询当前租户下的 SLA 履约工单列表

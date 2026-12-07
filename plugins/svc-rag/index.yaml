@@ -23,7 +23,7 @@ highlights:
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-rag
-    digest: sha256:6d051adabd95a8913f79fb07dca297a88bcc5f6b4b6d1f9562c4e87ef118b78f
+    digest: sha256:dd9d9fa1965ef876d8c713ced7b01e31845d9b54fd3765091e8a2bb654b1feb5
     published: 2026-12-06
     manifest:
       manifest: v1

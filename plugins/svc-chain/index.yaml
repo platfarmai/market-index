@@ -24,7 +24,7 @@ highlights:
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-chain
-    digest: sha256:2f085e875dd4501f8bfdae2baaf17bb62307a70cacae5628484edc8b9240c07e
+    digest: sha256:f87c9f7b3b2284a9310c1d9df21c18b78ec7141f735d17105332d52d536b6e37
     published: 2026-12-07
     manifest:
       manifest: v1

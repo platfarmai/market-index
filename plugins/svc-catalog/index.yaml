@@ -6,7 +6,7 @@ icon: shopping-bag
 author: PlatFarm Official
 license: Apache-2.0
 repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-catalog
-git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-catalog"
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-catalog
 tags:
   - catalog
   - sku
@@ -16,15 +16,15 @@ tags:
   - quote
   - ecommerce
 highlights:
-  - "零浮点微元整数定价与阶梯折扣：1 USD = 1,000,000 micros 精确算账，原生支持按数量阶梯自动折算"
-  - "无状态防篡改限时锁价令牌 (q1.*)：HMAC-SHA256 签名绑定单价与数量，客户端零改价可能、超时自动作废"
-  - "防超卖原子库存预占与收银闭环：单装支持完整预占/核销/释放闭环；加装 svc-pay 自动解锁多渠道收银与付款回调核销"
-  - "全生态松耦合增强：加装 svc-io 解锁 .xlsx 批量上下架，加装 svc-scout 解锁外部商品页自动同步与锁价保护"
+  - 零浮点微元整数定价与阶梯折扣：1 USD = 1,000,000 micros 精确算账，原生支持按数量阶梯自动折算
+  - 无状态防篡改限时锁价令牌 (q1.*)：HMAC-SHA256 签名绑定单价与数量，客户端零改价可能、超时自动作废
+  - 防超卖原子库存预占与收银闭环：单装支持完整预占/核销/释放闭环；加装 svc-pay 自动解锁多渠道收银与付款回调核销
+  - 全生态松耦合增强：加装 svc-io 解锁 .xlsx 批量上下架，加装 svc-scout 解锁外部商品页自动同步与锁价保护
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-catalog
-    digest: auto
-    published: "2026-12-07"
+    digest: sha256:943e05a9441c2e17ee6a9acf719b5ea98619731479d3abb50d48b9b7ca3feea4
+    published: 2026-12-07
     manifest:
       manifest: v1
       id: svc-catalog
@@ -56,18 +56,26 @@ versions:
         rate_per_minute: 1200
       roles:
         vocabulary:
-          - { name: admin, desc: 管理商品目录、SKU 微元定价、阶梯折扣、同步规则与批量导入导出 }
-          - { name: operator, desc: 调整库存、释放预占单与发起锁价试算 }
+          - name: admin
+            desc: 管理商品目录、SKU 微元定价、阶梯折扣、同步规则与批量导入导出
+          - name: operator
+            desc: 调整库存、释放预占单与发起锁价试算
         bootstrap: platform-admin=admin
       exposes:
         scopes:
-          - { name: catalog.read, desc: 查询商品目录、SKU 价格、阶梯折扣与预占状态 }
-          - { name: catalog.write, desc: 维护商品、SKU、同步规则及触发导入导出与情报同步 }
-          - { name: catalog.reserve, desc: 基于已签发锁价令牌执行原子库存预占、释放或直连收银台下单 }
+          - name: catalog.read
+            desc: 查询商品目录、SKU 价格、阶梯折扣与预占状态
+          - name: catalog.write
+            desc: 维护商品、SKU、同步规则及触发导入导出与情报同步
+          - name: catalog.reserve
+            desc: 基于已签发锁价令牌执行原子库存预占、释放或直连收银台下单
       open_api:
-        - { route: "GET /api/catalog/public/items", scope: catalog.read }
-        - { route: "POST /api/catalog/public/quote", scope: catalog.read }
-        - { route: "POST /api/catalog/reservations", scope: catalog.reserve }
+        - route: GET /api/catalog/public/items
+          scope: catalog.read
+        - route: POST /api/catalog/public/quote
+          scope: catalog.read
+        - route: POST /api/catalog/reservations
+          scope: catalog.reserve
       mcp_tools:
         - name: catalog.list_items
           desc: 查询指定门店/租户下的在售商品目录、SKU 微元单价与阶梯折扣表

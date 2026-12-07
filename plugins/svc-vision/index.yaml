@@ -23,7 +23,7 @@ highlights:
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-vision
-    digest: sha256:0572b6932c461e3e7eb00b8935ef9c92307f19961618c9cd10f563364b215c34
+    digest: sha256:66b796820a7f44564952830c9a592daa0708310cba13e6f039c30e622c779bb3
     published: 2026-12-04
     manifest:
       manifest: v1

@@ -6,7 +6,7 @@ icon: plug
 author: PlatFarm Official
 license: Apache-2.0
 repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-connect
-git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-connect"
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-connect
 tags:
   - connector
   - wechat
@@ -17,15 +17,15 @@ tags:
   - webhook
   - token-hub
 highlights:
-  - "零明文密钥入库：业务表仅存 connect.<appKey> 命名空间指针，按需从 svc-config 解密拉取且绝不向前端回显"
-  - "Single-Flight 分布式共享 Token：彻底根治多服务并发刷新导致微信/企微/飞书 access_token 互踢失效，遇 40001/401 自动强刷重试"
-  - "单 Callback URL 统一验签解密扇出：内置微信 AES-256-CBC、飞书 SHA256/AES 与 Discord Ed25519 验签，幂等去重后按事件规则精准分发"
-  - "内置高频平台动作与 MCP 工具：开箱封装公众号菜单/模板消息、飞书交互卡片与 Discord 频道消息发送"
+  - 零明文密钥入库：业务表仅存 connect.<appKey> 命名空间指针，按需从 svc-config 解密拉取且绝不向前端回显
+  - Single-Flight 分布式共享 Token：彻底根治多服务并发刷新导致微信/企微/飞书 access_token 互踢失效，遇 40001/401 自动强刷重试
+  - 单 Callback URL 统一验签解密扇出：内置微信 AES-256-CBC、飞书 SHA256/AES 与 Discord Ed25519 验签，幂等去重后按事件规则精准分发
+  - 内置高频平台动作与 MCP 工具：开箱封装公众号菜单/模板消息、飞书交互卡片与 Discord 频道消息发送
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-connect
-    digest: auto
-    published: "2026-12-07"
+    digest: sha256:0c2c25d38d95ac2e465238c9d64cb753d22cc891d43f5c8238523d19ce41403d
+    published: 2026-12-07
     manifest:
       manifest: v1
       id: svc-connect
@@ -50,22 +50,34 @@ versions:
         rate_per_minute: 1200
       roles:
         vocabulary:
-          - { name: admin, desc: 注册连接器应用、配置 Webhook 扇出路由、重放投递与调用全部平台动作 }
-          - { name: operator, desc: 查看应用与投递日志及执行平台消息发送动作 }
+          - name: admin
+            desc: 注册连接器应用、配置 Webhook 扇出路由、重放投递与调用全部平台动作
+          - name: operator
+            desc: 查看应用与投递日志及执行平台消息发送动作
         bootstrap: platform-admin=admin
       exposes:
         scopes:
-          - { name: read, desc: 查询已注册连接器应用、路由规则与 Webhook 事件/投递日志 }
-          - { name: token, desc: 获取或强制刷新平台共享 access_token }
-          - { name: send, desc: 通过连接器代理调用上游 API 或发送微信/企微/飞书/Discord 动作消息 }
-          - { name: admin, desc: 注册与维护连接器应用、配置事件路由规则与重放投递 }
+          - name: read
+            desc: 查询已注册连接器应用、路由规则与 Webhook 事件/投递日志
+          - name: token
+            desc: 获取或强制刷新平台共享 access_token
+          - name: send
+            desc: 通过连接器代理调用上游 API 或发送微信/企微/飞书/Discord 动作消息
+          - name: admin
+            desc: 注册与维护连接器应用、配置事件路由规则与重放投递
       open_api:
-        - { route: "POST /api/connect/apps/*/token", scope: token }
-        - { route: "POST /api/connect/apps/*/proxy", scope: send }
-        - { route: "POST /api/connect/apps/*/actions/wechat-menu", scope: send }
-        - { route: "POST /api/connect/apps/*/actions/wechat-template", scope: send }
-        - { route: "POST /api/connect/apps/*/actions/feishu-message", scope: send }
-        - { route: "POST /api/connect/apps/*/actions/discord-message", scope: send }
+        - route: POST /api/connect/apps/*/token
+          scope: token
+        - route: POST /api/connect/apps/*/proxy
+          scope: send
+        - route: POST /api/connect/apps/*/actions/wechat-menu
+          scope: send
+        - route: POST /api/connect/apps/*/actions/wechat-template
+          scope: send
+        - route: POST /api/connect/apps/*/actions/feishu-message
+          scope: send
+        - route: POST /api/connect/apps/*/actions/discord-message
+          scope: send
       mcp_tools:
         - name: connect_wechat_menu_publish
           desc: 发布或更新微信公众号自定义菜单

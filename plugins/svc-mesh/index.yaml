@@ -23,7 +23,7 @@ highlights:
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-mesh
-    digest: sha256:d4f42760f30614f1ecc58bcde781943136e20c8af7d8dcb2c76363010f93836d
+    digest: sha256:fb1542f408b6cb845b235c8b3eba80eff20e192e281715a6eccebd717e35da91
     published: 2026-12-07
     manifest:
       manifest: v1

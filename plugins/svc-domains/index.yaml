@@ -6,7 +6,7 @@ icon: globe
 author: PlatFarm Official
 license: Apache-2.0
 repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-domains
-git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-domains"
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-domains
 tags:
   - domains
   - custom-domain
@@ -17,14 +17,14 @@ tags:
   - multi-tenant
   - seo
 highlights:
-  - "零明文密钥 Cloudflare for SaaS 集成：运行时从 svc-config 加密命名空间按需读取 CF 凭证，自动完成 Custom Hostname 注册与证书状态巡检"
-  - "白标品牌主题与 SEO Host 解析器：根据请求 Host 毫秒级返回站点主题色（自动计算 WCAG 对比前景色）、Logo、Canonical 主域名与 Meta 配置"
-  - "严格防跨租户抢占保护：内置全局域名唯一锁与权属校验，杜绝共享 Zone 下误领养或误删其他租户生产域名"
+  - 零明文密钥 Cloudflare for SaaS 集成：运行时从 svc-config 加密命名空间按需读取 CF 凭证，自动完成 Custom Hostname 注册与证书状态巡检
+  - 白标品牌主题与 SEO Host 解析器：根据请求 Host 毫秒级返回站点主题色（自动计算 WCAG 对比前景色）、Logo、Canonical 主域名与 Meta 配置
+  - 严格防跨租户抢占保护：内置全局域名唯一锁与权属校验，杜绝共享 Zone 下误领养或误删其他租户生产域名
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-domains
-    digest: auto
-    published: "2026-12-07"
+    digest: sha256:cb15a553db7720bf09c0938fe627abea2b4858758e30566e994571c1f77d4e6b
+    published: 2026-12-07
     manifest:
       manifest: v1
       id: svc-domains
@@ -46,16 +46,22 @@ versions:
         rate_per_minute: 600
       roles:
         vocabulary:
-          - { name: admin, desc: 管理当前租户白标站点、自定义域名绑定与 Cloudflare for SaaS TLS 证书生命周期 }
+          - name: admin
+            desc: 管理当前租户白标站点、自定义域名绑定与 Cloudflare for SaaS TLS 证书生命周期
         bootstrap: platform-admin=admin
       exposes:
         scopes:
-          - { name: domains.read, desc: 解析域名宿主配置与查询站点及自定义域名状态 }
-          - { name: domains.write, desc: 创建/更新白标站点、绑定自定义域名与刷新 TLS 证书状态 }
+          - name: domains.read
+            desc: 解析域名宿主配置与查询站点及自定义域名状态
+          - name: domains.write
+            desc: 创建/更新白标站点、绑定自定义域名与刷新 TLS 证书状态
       open_api:
-        - { route: "GET /api/domains/resolve", scope: domains.read }
-        - { route: "GET /api/domains/sites", scope: domains.read }
-        - { route: "POST /api/domains/sites/*/domains", scope: domains.write }
+        - route: GET /api/domains/resolve
+          scope: domains.read
+        - route: GET /api/domains/sites
+          scope: domains.read
+        - route: POST /api/domains/sites/*/domains
+          scope: domains.write
       mcp_tools:
         - name: domains.resolve_host
           desc: 根据访问域名 (host) 解析对应的白标站点主题、TLS 状态及 SEO 元数据
