@@ -23,7 +23,7 @@ highlights:
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-domains
-    digest: sha256:cb15a553db7720bf09c0938fe627abea2b4858758e30566e994571c1f77d4e6b
+    digest: sha256:0cb5b4931ede7e18cffe44dbbf048cdc652d93c3e3e3720e2240dd79edddb467
     published: 2026-12-07
     manifest:
       manifest: v1

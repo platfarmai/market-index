@@ -26,7 +26,7 @@ highlights:
 versions:
   - version: 0.2.0
     image: ghcr.io/platfarmai/svc-realtime
-    digest: sha256:b4b7e0548a6693273003cf981d2477f204ff508c4f585a9c3c45940c4f238037
+    digest: sha256:7c3b1fbc8971cfd6119f62f53237492dc1ece73081e7c86345508cfcf5ee5ba9
     published: 2026-12-07
     manifest:
       manifest: v1

@@ -24,7 +24,7 @@ highlights:
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-io
-    digest: sha256:d41c4d1a7313166d78ef810f1ee8c1e27817341ea408fb9bff7958ee991eba81
+    digest: sha256:5e2cdd1991135917825291fe29f2932159e52f9cef08411d754a71856710faf0
     published: 2026-12-07
     manifest:
       manifest: v1

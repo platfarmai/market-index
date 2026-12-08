@@ -23,7 +23,7 @@ highlights:
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-desk
-    digest: sha256:23de984450b60831f1671f55692c6dd1c9685d3aa963c5cab0f3a00d73f15de8
+    digest: sha256:3ddbc75e232ea46c57e004a3dae2bf905abcfffb5781201fe0331b8d5b7b13b2
     published: 2026-12-07
     manifest:
       manifest: v1

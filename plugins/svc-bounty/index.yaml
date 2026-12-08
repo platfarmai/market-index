@@ -6,7 +6,7 @@ icon: award
 author: PlatFarm Official
 license: Apache-2.0
 repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-bounty
-git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-bounty"
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-bounty
 tags:
   - bounty
   - ugc
@@ -16,14 +16,14 @@ tags:
   - social-marketing
   - rewards
 highlights:
-  - "防盗视频冒领与全局去重：每位创作者领取加密随机标签 (#PF-XXXXXX) 写入视频简介，自动归一提取 YouTube/TikTok/X/FB/IG 唯一视频 ID 杜绝一稿多投"
-  - "合规公开指标巡检 + 凭证复核：通过 pfnet 防 SSRF 客户端（可选联动 svc-scout）读取公开 JSON-LD/oEmbed 互动量，遇到受限页面自动转入截图人工复核"
-  - "点赞/转发阶梯差额发奖：视频热度持续上涨多次复核时，依靠数据库唯一锁仅补发新跨过里程碑梯度的差额固定金币 (svc-billing) 与抽奖券 (svc-lottery)"
+  - 防盗视频冒领与全局去重：每位创作者领取加密随机标签 (#PF-XXXXXX) 写入视频简介，自动归一提取 YouTube/TikTok/X/FB/IG 唯一视频 ID 杜绝一稿多投
+  - 合规公开指标巡检 + 凭证复核：通过 pfnet 防 SSRF 客户端（可选联动 svc-scout）读取公开 JSON-LD/oEmbed 互动量，遇到受限页面自动转入截图人工复核
+  - 点赞/转发阶梯差额发奖：视频热度持续上涨多次复核时，依靠数据库唯一锁仅补发新跨过里程碑梯度的差额固定金币 (svc-billing) 与抽奖券 (svc-lottery)
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-bounty
-    digest: auto
-    published: "2026-12-07"
+    digest: sha256:2b33d67a8e27130d387a13de75748e777104c5b7a938aa19a2c811623469d8f5
+    published: 2026-12-07
     manifest:
       manifest: v1
       id: svc-bounty
@@ -52,21 +52,32 @@ versions:
         rate_per_minute: 600
       roles:
         vocabulary:
-          - { name: admin, desc: 管理当前租户视频宣发悬赏活动、里程碑梯度配置、审核投稿与补发奖励 }
-          - { name: reviewer, desc: 巡检与审核创作者宣发视频互动指标并触发里程碑差额发奖 }
+          - name: admin
+            desc: 管理当前租户视频宣发悬赏活动、里程碑梯度配置、审核投稿与补发奖励
+          - name: reviewer
+            desc: 巡检与审核创作者宣发视频互动指标并触发里程碑差额发奖
         bootstrap: platform-admin=admin
       exposes:
         scopes:
-          - { name: bounty.read, desc: 查询视频宣发悬赏活动、投稿进度与里程碑发奖明细 }
-          - { name: bounty.submit, desc: 领取防冒领专属标签、提交宣发视频与触发合规公开元数据自检 }
-          - { name: bounty.review, desc: 审核视频投稿、核定互动数据并触发梯度差额发奖 }
-          - { name: bounty.admin, desc: 创建、编辑、删除与启停视频宣发悬赏活动及奖励梯度 }
+          - name: bounty.read
+            desc: 查询视频宣发悬赏活动、投稿进度与里程碑发奖明细
+          - name: bounty.submit
+            desc: 领取防冒领专属标签、提交宣发视频与触发合规公开元数据自检
+          - name: bounty.review
+            desc: 审核视频投稿、核定互动数据并触发梯度差额发奖
+          - name: bounty.admin
+            desc: 创建、编辑、删除与启停视频宣发悬赏活动及奖励梯度
       open_api:
-        - { route: "GET /api/bounty/campaigns", scope: bounty.read }
-        - { route: "POST /api/bounty/campaigns", scope: bounty.admin }
-        - { route: "GET /api/bounty/submissions", scope: bounty.read }
-        - { route: "POST /api/bounty/submissions", scope: bounty.submit }
-        - { route: "POST /api/bounty/submissions/review", scope: bounty.review }
+        - route: GET /api/bounty/campaigns
+          scope: bounty.read
+        - route: POST /api/bounty/campaigns
+          scope: bounty.admin
+        - route: GET /api/bounty/submissions
+          scope: bounty.read
+        - route: POST /api/bounty/submissions
+          scope: bounty.submit
+        - route: POST /api/bounty/submissions/review
+          scope: bounty.review
       mcp_tools:
         - name: bounty.list_campaigns
           desc: 查询当前租户的视频宣发悬赏活动列表与点赞/转发里程碑奖励梯度

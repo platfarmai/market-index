@@ -6,7 +6,7 @@ icon: trending-up
 author: PlatFarm Official
 license: Apache-2.0
 repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-seo
-git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-seo"
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-seo
 tags:
   - seo
   - indexnow
@@ -17,14 +17,14 @@ tags:
   - session-replay
   - ai-cro
 highlights:
-  - "URL 收录与社媒预热秒推：内置 IndexNow 批量推送（自动托管 <key>.txt 校验文件）、Google Indexing API v3 / Search Console Sitemap Ping 与 Facebook Graph OG 卡片刷新"
-  - "全渠道免拦截服务端转化 CAPI：原生捕获 gclid/gbraid/wbraid/msclkid/fbclid/ttclid/_fbp/_fbc，内存即刻 SHA-256 哈希 PII（零明文入库），直推 Google / Bing / Meta"
-  - "单客逐页真实停留回放与 AI 诊断 + Hub/Relay 双模式：精准记录每位投流客户每一步路径与扣除切后台后的活跃停留时长 dwell_ms，一键调用 svc-ai 诊断成交/流失原因，并支持旁路喂给 svc-ads"
+  - URL 收录与社媒预热秒推：内置 IndexNow 批量推送（自动托管 <key>.txt 校验文件）、Google Indexing API v3 / Search Console Sitemap Ping 与 Facebook Graph OG 卡片刷新
+  - 全渠道免拦截服务端转化 CAPI：原生捕获 gclid/gbraid/wbraid/msclkid/fbclid/ttclid/_fbp/_fbc，内存即刻 SHA-256 哈希 PII（零明文入库），直推 Google / Bing / Meta
+  - 单客逐页真实停留回放与 AI 诊断 + Hub/Relay 双模式：精准记录每位投流客户每一步路径与扣除切后台后的活跃停留时长 dwell_ms，一键调用 svc-ai 诊断成交/流失原因，并支持旁路喂给 svc-ads
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-seo
-    digest: auto
-    published: "2026-12-07"
+    digest: sha256:8135b4880fe6726ee736a49ff299178744bfb70c09fa63b0b365a76f24690924
+    published: 2026-12-07
     manifest:
       manifest: v1
       id: svc-seo
@@ -57,20 +57,30 @@ versions:
         rate_per_minute: 1200
       roles:
         vocabulary:
-          - { name: admin, desc: 管理当前租户 SEO 站点、渠道密钥、签发上报令牌及执行收录推送与转化重放 }
-          - { name: operator, desc: 查看站点与投递队列、推送 URL 收录、测试转化回传与触发队列重试 }
+          - name: admin
+            desc: 管理当前租户 SEO 站点、渠道密钥、签发上报令牌及执行收录推送与转化重放
+          - name: operator
+            desc: 查看站点与投递队列、推送 URL 收录、测试转化回传与触发队列重试
         bootstrap: platform-admin=admin
       exposes:
         scopes:
-          - { name: seo.read, desc: 查询 SEO 站点脱敏配置与多渠道投递队列记录 }
-          - { name: seo.push, desc: 推送 URL 收录/社媒预热、上报服务端转化事件与触发队列执行/重试 }
-          - { name: seo.admin, desc: 创建、更新、删除 SEO 站点及轮换上报令牌与渠道密钥 }
+          - name: seo.read
+            desc: 查询 SEO 站点脱敏配置与多渠道投递队列记录
+          - name: seo.push
+            desc: 推送 URL 收录/社媒预热、上报服务端转化事件与触发队列执行/重试
+          - name: seo.admin
+            desc: 创建、更新、删除 SEO 站点及轮换上报令牌与渠道密钥
       open_api:
-        - { route: "GET /api/seo/sites", scope: seo.read }
-        - { route: "POST /api/seo/urls", scope: seo.push }
-        - { route: "POST /api/seo/conversions", scope: seo.push }
-        - { route: "GET /api/seo/deliveries", scope: seo.read }
-        - { route: "GET /api/seo/sessions", scope: seo.read }
+        - route: GET /api/seo/sites
+          scope: seo.read
+        - route: POST /api/seo/urls
+          scope: seo.push
+        - route: POST /api/seo/conversions
+          scope: seo.push
+        - route: GET /api/seo/deliveries
+          scope: seo.read
+        - route: GET /api/seo/sessions
+          scope: seo.read
       mcp_tools:
         - name: seo.push_urls
           desc: 向指定站点的已启用搜索引擎与社媒渠道（IndexNow / Google Indexing / Sitemap / Facebook OG Scrape 或 Relay 中心）批量推送 URL 收录与缓存刷新

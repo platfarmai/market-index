@@ -6,7 +6,7 @@ icon: users
 author: PlatFarm Official
 license: Apache-2.0
 repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-affiliate
-git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-affiliate"
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-affiliate
 tags:
   - affiliate
   - referral
@@ -15,14 +15,14 @@ tags:
   - anti-fraud
   - clawback
 highlights:
-  - "全链路邀请归因：支持 ?ref=<code> 点击追踪、注册自动绑定、首单补绑与自定义推广短名，推广员自助查看点击、受邀人数与收益明细"
-  - "零明文 PII 反作弊风控：自邀硬拦截、单账号终身唯一绑定、客户端 IP + 租户盐 SHA-256 哈希 24 小时注册速率上限自动熔断"
-  - "冷静期结算与退款追回：支持即时结算或 N 小时防退单冻结窗口，订单发生退款自动标记 clawed_back 阻断佣金流失，到期自动发放金币与抽奖次数"
+  - 全链路邀请归因：支持 ?ref=<code> 点击追踪、注册自动绑定、首单补绑与自定义推广短名，推广员自助查看点击、受邀人数与收益明细
+  - 零明文 PII 反作弊风控：自邀硬拦截、单账号终身唯一绑定、客户端 IP + 租户盐 SHA-256 哈希 24 小时注册速率上限自动熔断
+  - 冷静期结算与退款追回：支持即时结算或 N 小时防退单冻结窗口，订单发生退款自动标记 clawed_back 阻断佣金流失，到期自动发放金币与抽奖次数
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-affiliate
-    digest: auto
-    published: "2026-12-07"
+    digest: sha256:2207071d00d1d8b2d0dd6f8782267224a32e5a3bd9eb9729a15539aa631106a3
+    published: 2026-12-07
     manifest:
       manifest: v1
       id: svc-affiliate
@@ -49,22 +49,34 @@ versions:
         rate_per_minute: 1200
       roles:
         vocabulary:
-          - { name: admin, desc: 管理当前租户推广分佣计划、推广员状态、风控阈值及手动结算与追回奖励 }
-          - { name: promoter, desc: 自助获取专属邀请码、查看个人推广点击、受邀转化与佣金奖励流水 }
+          - name: admin
+            desc: 管理当前租户推广分佣计划、推广员状态、风控阈值及手动结算与追回奖励
+          - name: promoter
+            desc: 自助获取专属邀请码、查看个人推广点击、受邀转化与佣金奖励流水
         bootstrap: platform-admin=admin
       exposes:
         scopes:
-          - { name: affiliate.read, desc: 查询推广分佣规则、推广员数据、邀请归因与奖励结算流水 }
-          - { name: affiliate.bind, desc: 绑定新注册受邀用户与推广邀请码归因关系 }
-          - { name: affiliate.write, desc: 上报订单支付分佣转化、订单退款追回与触发到期奖励结算 }
-          - { name: affiliate.admin, desc: 配置当前租户推广分佣计划参数与管控推广员状态 }
+          - name: affiliate.read
+            desc: 查询推广分佣规则、推广员数据、邀请归因与奖励结算流水
+          - name: affiliate.bind
+            desc: 绑定新注册受邀用户与推广邀请码归因关系
+          - name: affiliate.write
+            desc: 上报订单支付分佣转化、订单退款追回与触发到期奖励结算
+          - name: affiliate.admin
+            desc: 配置当前租户推广分佣计划参数与管控推广员状态
       open_api:
-        - { route: "GET /api/affiliate/program", scope: affiliate.read }
-        - { route: "POST /api/affiliate/bind", scope: affiliate.bind }
-        - { route: "POST /api/affiliate/conversions/order", scope: affiliate.write }
-        - { route: "POST /api/affiliate/conversions/refund", scope: affiliate.write }
-        - { route: "GET /api/affiliate/promoters", scope: affiliate.read }
-        - { route: "GET /api/affiliate/rewards", scope: affiliate.read }
+        - route: GET /api/affiliate/program
+          scope: affiliate.read
+        - route: POST /api/affiliate/bind
+          scope: affiliate.bind
+        - route: POST /api/affiliate/conversions/order
+          scope: affiliate.write
+        - route: POST /api/affiliate/conversions/refund
+          scope: affiliate.write
+        - route: GET /api/affiliate/promoters
+          scope: affiliate.read
+        - route: GET /api/affiliate/rewards
+          scope: affiliate.read
       mcp_tools:
         - name: affiliate.get_program
           desc: 查询当前租户的推广裂变与分佣计划配置
