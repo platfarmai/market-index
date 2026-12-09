@@ -22,7 +22,7 @@ highlights:
 versions:
   - version: 0.1.1
     image: ghcr.io/platfarmai/svc-relay
-    digest: auto
+    digest: sha256:9422be9783084bb9582543b2c598d2b8a36d4a1ff48085fe6a96aba1e759827e
     published: 2026-12-09
     manifest:
       manifest: v1
