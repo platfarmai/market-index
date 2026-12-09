@@ -23,7 +23,7 @@ highlights:
 versions:
   - version: 0.1.1
     image: ghcr.io/platfarmai/svc-scout
-    digest: sha256:bc3f5b144a6b91769ae2adf94ed26835449dd67d2f38424cb6b6fcb02dee8cf9
+    digest: sha256:10bb3b9c11c25d7b0656ce10f69be2d85609ed244f6f67cfd8af54f6e855b7e3
     published: 2026-12-07
     manifest:
       manifest: v1
@@ -65,17 +65,54 @@ versions:
           scope: scout.read
       mcp_tools:
         - name: scout.extract_url
-          desc: 合规提取公开网页高纯度 Clean Markdown、元数据与结构化字段
+          desc: 合规提取公开网页高纯度 Clean Markdown、元数据与结构化字段（支持 robots.txt 与双层渲染）
           route: POST /api/scout/extract
           scope: scout.read
+          input_schema:
+            type: object
+            required:
+              - url
+            properties:
+              url:
+                type: string
+              renderMode:
+                type: string
+                enum:
+                  - auto
+                  - http
+                  - browser
+              waitSelector:
+                type: string
+              captureApiPattern:
+                type: string
+              saveItem:
+                type: boolean
         - name: scout.list_items
           desc: 检索当前租户已采集去重的行业资讯与站点情报列表
           route: GET /api/scout/items
           scope: scout.read
+          input_schema:
+            type: object
+            properties:
+              sourceId:
+                type: integer
+              q:
+                type: string
+              page:
+                type: integer
+              perPage:
+                type: integer
         - name: scout.run_source
-          desc: 立即触发指定资讯订阅源增量巡检
+          desc: 立即触发指定资讯订阅源（RSS/Sitemap/列表→详情规则）增量巡检
           route: POST /api/scout/sources/run
           scope: scout.write
+          input_schema:
+            type: object
+            required:
+              - sourceId
+            properties:
+              sourceId:
+                type: integer
       admin_ui:
         path: /console
         embed: true
@@ -83,6 +120,7 @@ versions:
       runtime:
         port: 8080
         health: /healthz
+        outbound_proxy: optional
         env:
           - SCOUT_DATABASE_URL
           - DATABASE_URL

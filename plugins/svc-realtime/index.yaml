@@ -26,7 +26,7 @@ highlights:
 versions:
   - version: 0.2.0
     image: ghcr.io/platfarmai/svc-realtime
-    digest: sha256:7c3b1fbc8971cfd6119f62f53237492dc1ece73081e7c86345508cfcf5ee5ba9
+    digest: sha256:c1df9711b2dfa48eb16527507d9be053a0fc2d3c954b2cabb754239df5e2368f
     published: 2026-12-07
     manifest:
       manifest: v1
@@ -47,16 +47,48 @@ versions:
       roles:
         vocabulary:
           - name: admin
-            desc: 管理实时连接监控、Presence 踢线、上行 RPC 路由表与在线广播调试
+            desc: 管理多协议实时连接监控、房间在线态踢人、上游 RPC 路由配置、事件账本与广播调试
         bootstrap: platform-admin=admin
       exposes:
         scopes:
           - name: publish
-            desc: 向指定租户、用户或主题实时推送多协议事件
+            desc: 向指定租户、用户或主题实时推送 SSE / WebSocket / TCP / gRPC / QUIC 事件
+      mcp_tools:
+        - name: realtime.push
+          desc: 向在线多协议客户端（SSE / WebSocket / TCP / gRPC / QUIC）实时推送通知或业务事件
+          route: POST /api/realtime/publish
+          scope: publish
+          input_schema:
+            type: object
+            required:
+              - event
+              - data
+            properties:
+              tenantId:
+                type: integer
+              userId:
+                type: integer
+              topic:
+                type: string
+              event:
+                type: string
+              data:
+                type: object
+        - name: realtime.presence
+          desc: 查询指定租户或房间主题（如 room:lobby）当前的在线用户数、连接数与多协议分布快照
+          route: GET /api/realtime/presence
+          scope: publish
+          input_schema:
+            type: object
+            properties:
+              tenantId:
+                type: integer
+              topic:
+                type: string
       admin_ui:
         path: /console
         embed: true
-        title: 实时推送
+        title: 实时网关
       runtime:
         port: 8080
         health: /healthz
@@ -70,7 +102,11 @@ versions:
           - REALTIME_TLS_CERT
           - REALTIME_TLS_KEY
           - REALTIME_PROTOCOL_SECRET
-          - REALTIME_UPSTREAM_TIMEOUT_MS
+          - REALTIME_ALLOWED_ORIGINS
+          - GATEWAY_URL
+          - PF_CLIENT_ID
+          - PF_CLIENT_SECRET
+          - PF_OUTBOUND_PROXY
       data:
         database: pf_svc_realtime
       test:

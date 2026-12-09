@@ -24,7 +24,7 @@ highlights:
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-pay
-    digest: sha256:d90a7e7b362b925196710f2ab51e3f183da830fa1ac449404baf088f7924a967
+    digest: sha256:1cfc35ed4ca5400a7eff438f6c209ce4159852889f2bf7040a5859a46e8b1291
     published: 2026-12-04
     manifest:
       manifest: v1
@@ -45,15 +45,12 @@ versions:
       permissions:
         needs_identity: true
         calls:
-          - svc-billing:charge
+          - svc-billing:topup
           - svc-audit:write
-        egress:
-          - api.stripe.com
-          - api-m.paypal.com
-          - api-m.sandbox.paypal.com
-          - api.mch.weixin.qq.com
-          - openapi.alipay.com
-          - openapi-sandbox.dl.alipaydev.com
+        optional_calls:
+          - svc-sub:sub.write
+          - svc-catalog:catalog.reserve
+          - svc-realtime:publish
       limits:
         rate_per_minute: 600
       roles:
@@ -92,6 +89,96 @@ versions:
           scope: pay.order.read
         - route: GET /api/pay/v1/summary
           scope: pay.order.read
+      mcp_tools:
+        - name: pay.summary
+          desc: 查询当前租户收款、退款与净收入统计汇总
+          route: GET /api/pay/v1/summary
+          scope: pay.order.read
+        - name: pay.create_order
+          desc: 创建多渠道收款单（微信/支付宝/Stripe/PayPal/沙箱）并返回收银台链接
+          route: POST /api/pay/v1/orders
+          scope: pay.order.write
+          input_schema:
+            type: object
+            required:
+              - mchOrderNo
+              - ifCode
+              - amount
+              - subject
+            properties:
+              mchOrderNo:
+                type: string
+              ifCode:
+                type: string
+              bizOrderNo:
+                type: string
+              channel:
+                type: string
+              wayCode:
+                type: string
+              amount:
+                type: integer
+              currency:
+                type: string
+              subject:
+                type: string
+              notifyUrl:
+                type: string
+        - name: pay.refund
+          desc: 对已支付订单发起原路全额或部分退款（资金高危操作，强制触发人工审批闸门）
+          route: POST /api/pay/v1/refunds
+          scope: pay.refund.write
+          approval_required: true
+          input_schema:
+            type: object
+            required:
+              - payOrderNo
+              - mchRefundNo
+              - refundAmount
+            properties:
+              payOrderNo:
+                type: string
+              orderNo:
+                type: string
+              mchOrderNo:
+                type: string
+              mchRefundNo:
+                type: string
+              refundAmount:
+                type: integer
+              amount:
+                type: integer
+              reason:
+                type: string
+        - name: pay.transfer
+          desc: 向指定收款账号发起单笔打款转账（资金高危操作，强制触发人工审批闸门）
+          route: POST /api/pay/v1/transfers
+          scope: pay.transfer.write
+          approval_required: true
+          input_schema:
+            type: object
+            required:
+              - mchTransferNo
+              - ifCode
+              - amount
+              - payeeAccount
+            properties:
+              mchTransferNo:
+                type: string
+              ifCode:
+                type: string
+              amount:
+                type: integer
+              currency:
+                type: string
+              payeeAccount:
+                type: string
+              payeeName:
+                type: string
+              remark:
+                type: string
+              idempotencyKey:
+                type: string
       admin_ui:
         path: /console
         embed: true
@@ -99,11 +186,17 @@ versions:
       runtime:
         port: 8080
         health: /healthz
+        outbound_proxy: optional
         env:
-          - DATABASE_URL
           - PAY_DATABASE_URL
+          - DATABASE_URL
           - PAY_SECRET_KEY
+          - PAY_WEBHOOK_SECRET
           - PAY_PUBLIC_BASE
+          - PAY_SANDBOX
+          - GATEWAY_URL
+          - PF_CLIENT_ID
+          - PF_CLIENT_SECRET
       data:
         database: pf_svc_pay
       test:

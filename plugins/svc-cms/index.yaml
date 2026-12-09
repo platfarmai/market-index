@@ -19,14 +19,14 @@ highlights:
   - 严谨编审工作流：draft → in_review → published → archived 状态机，发布动作支持 svc-mesh 人工审批闸门与 svc-realtime 实时通知
   - 现代全栈架构样板：基于 pfauth + pform (单库多 Schema 自动隔离) + pfinertia + Vue 3 + pf-ui 同源免登管理台
 versions:
-  - version: 0.2.0
+  - version: 0.2.1
     image: ghcr.io/platfarmai/svc-cms
-    digest: sha256:edf15adc30a686a9e7a9d24dcbe0a6e8c006fa2e30cc0034c93736ec70a0a784
-    published: 2026-12-07
+    digest: auto
+    published: 2026-12-09
     manifest:
       manifest: v1
       id: svc-cms
-      version: 0.2.0
+      version: 0.2.1
       lang: go
       mount:
         path: /api/cms
@@ -48,11 +48,11 @@ versions:
       roles:
         vocabulary:
           - name: admin
-            desc: 管理团队成员与全部内容生命周期
+            desc: 管理团队成员角色与当前租户全部栏目内容
           - name: editor
-            desc: 审核、编辑与发布全站内容
+            desc: 编辑、审核发布与归档当前租户全部内容
           - name: author
-            desc: 创建并维护本人草稿与提审
+            desc: 创建、编辑自己的草稿并提交审核
         bootstrap: platform-admin=admin
       exposes:
         scopes:
@@ -70,15 +70,51 @@ versions:
           desc: 查询当前租户 CMS 内容列表（含草稿、待审与已发布文章）
           route: GET /api/cms/contents
           scope: read
+          input_schema:
+            type: object
+            properties:
+              status:
+                type: string
+                enum:
+                  - draft
+                  - in_review
+                  - published
+                  - archived
+              category:
+                type: string
+              q:
+                type: string
         - name: cms.create_draft
           desc: 在 CMS 中创建新的文章草稿（默认 draft 状态，安全不直接对外公开）
           route: POST /api/cms/contents
           scope: write
+          input_schema:
+            type: object
+            required:
+              - title
+            properties:
+              title:
+                type: string
+              body:
+                type: string
+              slug:
+                type: string
+              category:
+                type: string
+              summary:
+                type: string
         - name: cms.publish_content
           desc: 将待审核文章正式对外发布上线（对外公开操作，触发人工审批闸门）
           route: POST /api/cms/publish
           scope: write
           approval_required: true
+          input_schema:
+            type: object
+            required:
+              - id
+            properties:
+              id:
+                type: integer
       admin_ui:
         path: /console
         embed: true

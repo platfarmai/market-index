@@ -24,7 +24,7 @@ highlights:
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-chain
-    digest: sha256:9f78f6ac9fddc6848c46e15ddc4ac78c38384bcfe80325a544324c87ac2d0c04
+    digest: sha256:9421217fa1c3e93141b33bbc756fc5735364b25aabed356c8af4ecd62ba343cf
     published: 2026-12-07
     manifest:
       manifest: v1
@@ -52,16 +52,16 @@ versions:
       roles:
         vocabulary:
           - name: admin
-            desc: 管理多链 RPC 节点池、沙箱资产与合约事件监听器
+            desc: 管理多链 RPC 池与监听规则
           - name: viewer
-            desc: 查询链上资产持有权、域名解析与已确认区块事件
+            desc: 查询链上状态与已确认事件
         bootstrap: platform-admin=admin
       exposes:
         scopes:
           - name: chain.read
-            desc: 链上只读查询、NFT/代币持仓核验与域名解析
+            desc: 链上只读查询与资产核验
           - name: chain.watch
-            desc: 注册与同步合约事件监听器
+            desc: 注册合约事件监听
           - name: chain.broadcast
             desc: 转发客户端已签名裸交易
       open_api:
@@ -71,27 +71,90 @@ versions:
           scope: chain.read
         - route: POST /api/chain/query/resolve
           scope: chain.read
+        - route: GET /api/chain/events
+          scope: chain.read
       mcp_tools:
         - name: chain.query_owner_of
-          desc: 查询指定链上 NFT (ERC-721/1155/SPL) 当前实时持有人地址
+          desc: 非托管查询链上 NFT (ERC-721 / ERC-1155 / SPL) 当前持有者地址（支持多节点容灾与 15s 缓存）
           route: POST /api/chain/query/owner-of
           scope: chain.read
-          required_scope: chain.read
+          input_schema:
+            type: object
+            required:
+              - chain
+              - contract
+            properties:
+              chain:
+                type: string
+              contract:
+                type: string
+              tokenId:
+                type: string
+              tokenStandard:
+                type: string
+                enum:
+                  - erc721
+                  - erc1155
+                  - spl
         - name: chain.query_balance
-          desc: 查询钱包地址的原生代币或 ERC-20/NFT 持仓余额
+          desc: 查询钱包在指定链上的原生代币或 ERC-20 / ERC-721 / ERC-1155 / SPL 合约资产余额
           route: POST /api/chain/query/balance
           scope: chain.read
-          required_scope: chain.read
+          input_schema:
+            type: object
+            required:
+              - chain
+              - address
+            properties:
+              chain:
+                type: string
+              address:
+                type: string
+              contract:
+                type: string
+              tokenId:
+                type: string
+              tokenStandard:
+                type: string
+                enum:
+                  - native
+                  - erc20
+                  - erc721
+                  - erc1155
+                  - spl
         - name: chain.resolve_name
-          desc: 解析 ENS (.eth) / Solana (.sol) 域名至标准链上钱包地址
+          desc: 解析 ENS (.eth)、Solana (.sol)、租户域名别名或校验标准钱包地址格式
           route: POST /api/chain/query/resolve
           scope: chain.read
-          required_scope: chain.read
+          input_schema:
+            type: object
+            required:
+              - name
+            properties:
+              name:
+                type: string
+              chain:
+                type: string
         - name: chain.list_events
-          desc: 检索经安全确认块数校验的链上合约事件日志
+          desc: 查询当前租户已确认或已分叉回滚 (confirmed / reorged) 的链上合约事件索引记录
           route: GET /api/chain/events
           scope: chain.read
-          required_scope: chain.read
+          input_schema:
+            type: object
+            properties:
+              chain:
+                type: string
+              watcherId:
+                type: integer
+              status:
+                type: string
+                enum:
+                  - confirmed
+                  - reorged
+              page:
+                type: integer
+              perPage:
+                type: integer
       admin_ui:
         path: /console
         embed: true
@@ -103,6 +166,11 @@ versions:
         env:
           - CHAIN_DATABASE_URL
           - JWT_PUBLIC_KEY_FILE
+          - DATABASE_URL
+          - GATEWAY_URL
+          - PF_CLIENT_ID
+          - PF_CLIENT_SECRET
+          - CHAIN_ALLOW_LOCAL_RPC
       data:
         database: pf_svc_chain
       test:

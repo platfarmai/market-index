@@ -23,7 +23,7 @@ highlights:
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-catalog
-    digest: sha256:deeeeb8ecd69168cf1bf87d4d0a6741f9a9b5b778cc422f4fe239a7ab194c396
+    digest: sha256:ad8412b7f53176750a452fdb95f04e7822666fa3dd33ce90795e44a946c10af4
     published: 2026-12-07
     manifest:
       manifest: v1
@@ -78,22 +78,84 @@ versions:
           scope: catalog.reserve
       mcp_tools:
         - name: catalog.list_items
-          desc: 查询指定门店/租户下的在售商品目录、SKU 微元单价与阶梯折扣表
+          desc: 查询指定门店/租户下的在售商品目录、SKU 微元单价、库存上限与阶梯折扣表
           route: GET /api/catalog/public/items
           scope: catalog.read
+          input_schema:
+            type: object
+            properties:
+              tenantId:
+                type: integer
+              storeKey:
+                type: string
+              kind:
+                type: string
+                enum:
+                  - goods
+                  - digital
+                  - service
+                  - bundle
+              q:
+                type: string
         - name: catalog.quote_price
-          desc: 计算微元整数总价与阶梯折扣并签发限时防篡改锁价令牌
+          desc: 为指定商品 SKU 与购买数量计算微元整数总价与阶梯折扣，并签发限时防篡改锁价令牌 (q1.*)
           route: POST /api/catalog/public/quote
           scope: catalog.read
+          input_schema:
+            type: object
+            required:
+              - variantId
+              - amount
+            properties:
+              tenantId:
+                type: integer
+              storeKey:
+                type: string
+              productSlug:
+                type: string
+              variantId:
+                type: integer
+              amount:
+                type: integer
         - name: catalog.trigger_import
-          desc: 触发异步批量导入商品与 SKU 目录
+          desc: 触发 svc-io 异步批量导入任务，从 svc-file 读取 .xlsx/.csv 并回写商品与 SKU 目录
           route: POST /api/catalog/io/import
           scope: catalog.write
+          input_schema:
+            type: object
+            properties:
+              sourceFileId:
+                type: integer
+              format:
+                type: string
+                enum:
+                  - xlsx
+                  - csv
+                  - jsonl
+              storeKey:
+                type: string
+              rawContentB64:
+                type: string
+              filename:
+                type: string
         - name: catalog.checkout_quote
-          desc: 核验限时锁价令牌、原子预占库存并创建收银台支付订单
+          desc: 核验限时锁价令牌、原子预占防超卖库存并直连 svc-pay 创建多渠道收银台支付订单
           route: POST /api/catalog/checkout
           scope: catalog.reserve
           approval_required: true
+          input_schema:
+            type: object
+            required:
+              - quoteToken
+            properties:
+              quoteToken:
+                type: string
+              channel:
+                type: string
+              notifyUrl:
+                type: string
+              subject:
+                type: string
       admin_ui:
         path: /console
         embed: true
@@ -105,6 +167,11 @@ versions:
           - CATALOG_DATABASE_URL
           - DATABASE_URL
           - CATALOG_QUOTE_SECRET
+          - CATALOG_QUOTE_TTL_SECONDS
+          - CATALOG_DEFAULT_MARKUP_BPS
+          - CATALOG_INGEST_SECRET
+          - CATALOG_PAY_WEBHOOK_SECRET
+          - PAY_WEBHOOK_SECRET
           - GATEWAY_URL
           - PF_CLIENT_ID
           - PF_CLIENT_SECRET

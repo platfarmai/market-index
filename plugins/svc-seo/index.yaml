@@ -21,14 +21,14 @@ highlights:
   - 全渠道免拦截服务端转化 CAPI：原生捕获 gclid/gbraid/wbraid/msclkid/fbclid/ttclid/_fbp/_fbc，内存即刻 SHA-256 哈希 PII（零明文入库），直推 Google / Bing / Meta
   - 单客逐页真实停留回放与 AI 诊断 + Hub/Relay 双模式：精准记录每位投流客户每一步路径与扣除切后台后的活跃停留时长 dwell_ms，一键调用 svc-ai 诊断成交/流失原因，并支持旁路喂给 svc-ads
 versions:
-  - version: 0.1.0
+  - version: 0.1.1
     image: ghcr.io/platfarmai/svc-seo
-    digest: sha256:8135b4880fe6726ee736a49ff299178744bfb70c09fa63b0b365a76f24690924
-    published: 2026-12-07
+    digest: sha256:a6f68d4613ace11dcbb282647af4bcf3572d8e3861f8ef5ae118a01c58de3cd8
+    published: 2026-12-09
     manifest:
       manifest: v1
       id: svc-seo
-      version: 0.1.0
+      version: 0.1.1
       lang: go
       mount:
         path: /api/seo
@@ -86,18 +86,126 @@ versions:
           desc: 向指定站点的已启用搜索引擎与社媒渠道（IndexNow / Google Indexing / Sitemap / Facebook OG Scrape 或 Relay 中心）批量推送 URL 收录与缓存刷新
           route: POST /api/seo/urls
           scope: seo.push
+          approval_required: false
+          input_schema:
+            type: object
+            required:
+              - site_key
+              - urls
+            properties:
+              site_key:
+                type: string
+                description: 站点唯一标识（如 clearfell、mmom）
+              urls:
+                type: array
+                items:
+                  type: string
+                description: 待推送收录或刷新的完整 URL 列表（1~100 条）
+              action:
+                type: string
+                enum:
+                  - URL_UPDATED
+                  - URL_DELETED
+                  - SITEMAP_PING
+                description: 推送动作（默认 URL_UPDATED）
+              channels:
+                type: array
+                items:
+                  type: string
+                  enum:
+                    - indexnow
+                    - google_indexing
+                    - fb_scrape
+                description: 可选指定推送渠道子集；留空则推送该站点所有已启用 URL 渠道
         - name: seo.report_conversion
-          desc: 上报多平台服务端转化事件（内存 SHA-256 哈希零明文落库，分发至 GA4 MP / Google Ads / Bing CAPI / Meta CAPI / Relay 或 svc-ads 镜像）
+          desc: 上报多平台服务端转化事件（自动对 email/phone 内存 SHA-256 哈希零明文落库，分发至 GA4 MP / Google Ads / Bing CAPI / Meta CAPI / Relay 或 svc-ads 镜像）
           route: POST /api/seo/conversions
           scope: seo.push
+          approval_required: false
+          input_schema:
+            type: object
+            required:
+              - site_key
+              - event
+            properties:
+              site_key:
+                type: string
+                description: 站点唯一标识
+              event:
+                type: string
+                description: 事件名称（如 purchase、add_to_cart、begin_checkout、sign_up、lead）
+              order_no:
+                type: string
+                description: 订单号（purchase 事件必填以保障幂等去重）
+              value:
+                type: number
+                description: 转化金额
+              currency:
+                type: string
+                description: 3 位大写币种（默认 USD）
+              gclid:
+                type: string
+              msclkid:
+                type: string
+              fbclid:
+                type: string
+              email:
+                type: string
+                description: 可选用户邮箱（服务端内存即刻归一化并 SHA-256 哈希，绝不落库明文）
+              phone:
+                type: string
+                description: 可选手机号（服务端内存即刻归一化并 SHA-256 哈希，绝不落库明文）
         - name: seo.list_deliveries
           desc: 查询当前租户下的 URL 收录与转化回传投递队列、HTTP 状态码与重试诊断记录
           route: GET /api/seo/deliveries
           scope: seo.read
+          approval_required: false
+          input_schema:
+            type: object
+            properties:
+              site_key:
+                type: string
+                description: 按站点标识筛选
+              kind:
+                type: string
+                enum:
+                  - url
+                  - conversion
+                description: 按任务类别筛选
+              channel:
+                type: string
+                description: 按目标渠道筛选（indexnow/google_indexing/fb_scrape/google_mp/google_ads/bing_capi/fb_capi/hub_relay/ads_mirror）
+              status:
+                type: string
+                enum:
+                  - queued
+                  - retry
+                  - success
+                  - failed
+                  - skipped
+                description: 按投递状态筛选
+              limit:
+                type: integer
+                description: 单页条数（默认 50，最大 200）
         - name: seo.analyze_session
-          desc: 对指定访客会话的完整步序轨迹、逐页真实活跃停留时长 (dwell_ms) 与滚动深度进行 AI 转化/流失根因诊断
+          desc: 对指定访客会话的完整步序轨迹、逐页真实活跃停留时长 (dwell_ms) 与滚动深度进行 AI 转化/流失根因诊断（svc-ai 未启用时自动降级启发式 CRO 诊断）
           route: POST /api/seo/sessions/:sessionId/analyze
           scope: seo.read
+          approval_required: false
+          input_schema:
+            type: object
+            required:
+              - sessionId
+            properties:
+              sessionId:
+                type: string
+                description: 访客会话 ID (session_id)
+              site_key:
+                type: string
+                description: 可选指定站点标识
+              model:
+                type: string
+                description: 可选指定 svc-ai 模型别名
       admin_ui:
         path: /console
         embed: true

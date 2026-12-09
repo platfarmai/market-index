@@ -20,14 +20,14 @@ highlights:
   - 全渠道归一化消息模型：加装 svc-connect 后零改代码打通微信客服游标同步、飞书与 Discord 双向收发
   - 实时推送与可配置下游转发：自动联动 svc-realtime 秒级投递新消息，并支持按规则签名转发至 svc-desk 或业务服务
 versions:
-  - version: 0.1.0
+  - version: 0.1.1
     image: ghcr.io/platfarmai/svc-relay
-    digest: sha256:6420920f71e4829ad29b1aea08536836b6ccc346d3dad695457f9df93a302971
-    published: 2026-12-07
+    digest: auto
+    published: 2026-12-09
     manifest:
       manifest: v1
       id: svc-relay
-      version: 0.1.0
+      version: 0.1.1
       lang: go
       mount:
         path: /api/relay
@@ -78,17 +78,70 @@ versions:
           scope: relay.send
       mcp_tools:
         - name: relay_list_conversations
-          desc: 列出当前租户下全渠道统一会话列表
+          desc: 列出当前租户下全渠道统一会话列表，支持按渠道编码、渠道类型与会话状态筛选
           route: GET /api/relay/conversations
           scope: relay.read
+          input_schema:
+            type: object
+            properties:
+              channelCode:
+                type: string
+                description: 按渠道编码筛选（可选）
+              kind:
+                type: string
+                enum:
+                  - wechat_kf
+                  - feishu
+                  - discord
+                  - livechat
+                  - webhook
+                  - sandbox
+                description: 按渠道类型筛选（可选）
+              status:
+                type: string
+                enum:
+                  - open
+                  - closed
+                description: 按会话状态筛选（可选）
         - name: relay_send_message
-          desc: 向指定全渠道会话 (convNo) 发送规范化出站消息
+          desc: 向指定全渠道会话 (convNo) 发送规范化出站消息（自动经由 svc-connect / svc-realtime 路由）
           route: POST /api/relay/conversations/:convNo/send
           scope: relay.send
+          input_schema:
+            type: object
+            required:
+              - convNo
+              - text
+            properties:
+              convNo:
+                type: string
+                description: 统一会话编号 (convNo)
+              msgType:
+                type: string
+                enum:
+                  - text
+                  - image
+                  - file
+                  - card
+                description: 消息类型，默认 text
+              text:
+                type: string
+                description: 文本内容
+              senderName:
+                type: string
+                description: 发送者展示名（可选）
         - name: relay_sync_wechat_kf
-          desc: 主动向微信客服拉取新消息并推进同步游标
+          desc: 主动向微信客服 (/cgi-bin/kf/sync_msg) 拉取指定渠道的新消息，自动去重、推进游标并触发下游转发规则
           route: POST /api/relay/channels/:code/sync-kf
           scope: relay.write
+          input_schema:
+            type: object
+            required:
+              - code
+            properties:
+              code:
+                type: string
+                description: 微信客服渠道编码 (channelCode)
       admin_ui:
         path: /console
         embed: true
@@ -103,8 +156,14 @@ versions:
           - GATEWAY_URL
           - PF_CLIENT_ID
           - PF_CLIENT_SECRET
-          - PF_OUTBOUND_PROXY
+          - RELAY_LIVECHAT_SECRET
+          - RELAY_FORWARD_HMAC_SECRET
+          - RELAY_CONNECT_URL
+          - RELAY_REALTIME_URL
+          - RELAY_PUBLIC_BASE
+          - RELAY_DEFAULT_LIVECHAT_CHANNEL
       data:
         database: pf_svc_relay
+        schema: svc_relay
       test:
         command: /contract-test

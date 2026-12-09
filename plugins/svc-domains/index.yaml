@@ -23,7 +23,7 @@ highlights:
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-domains
-    digest: sha256:0cb5b4931ede7e18cffe44dbbf048cdc652d93c3e3e3720e2240dd79edddb467
+    digest: sha256:e30f82299ba24029bad8922df3eee49a68a8995c2f1647b9a267759ed4da16a7
     published: 2026-12-07
     manifest:
       manifest: v1
@@ -64,18 +64,41 @@ versions:
           scope: domains.write
       mcp_tools:
         - name: domains.resolve_host
-          desc: 根据访问域名 (host) 解析对应的白标站点主题、TLS 状态及 SEO 元数据
+          desc: 根据访问域名 (host) 解析对应的白标站点主题、WCAG 对比前景色、主域名、TLS 状态及 SEO/Meta 元数据
           route: GET /api/domains/resolve
           scope: domains.read
+          input_schema:
+            type: object
+            required:
+              - host
+            properties:
+              host:
+                type: string
+                description: 待解析的域名（自动忽略端口与尾部点号并转小写）
         - name: domains.list_sites
           desc: 列出当前租户下的所有白标站点及其绑定域名概况
           route: GET /api/domains/sites
           scope: domains.read
         - name: domains.bind_domain
-          desc: 为指定白标站点绑定自定义域名并触发 TLS 证书申请
+          desc: 为指定白标站点绑定自定义域名，并在配置 Cloudflare for SaaS 时自动签发 TLS 证书与生成 DNS 校验记录
           route: POST /api/domains/sites/:siteKey/domains
           scope: domains.write
-          approval_required: true
+          approval_required: false
+          input_schema:
+            type: object
+            required:
+              - siteKey
+              - host
+            properties:
+              siteKey:
+                type: string
+                description: 站点唯一标识 (siteKey)
+              host:
+                type: string
+                description: 要绑定的自定义域名，如 docs.example.com
+              isPrimary:
+                type: boolean
+                description: 是否设为该站点主域名
       admin_ui:
         path: /console
         embed: true
@@ -90,7 +113,12 @@ versions:
           - GATEWAY_URL
           - PF_CLIENT_ID
           - PF_CLIENT_SECRET
-          - PF_OUTBOUND_PROXY
+          - CF_API_TOKEN
+          - CF_ZONE_ID
+          - CF_CNAME_TARGET
+          - CF_SSL_METHOD
+          - CF_API_BASE_URL
+          - DOMAINS_CF_POLL_INTERVAL
       data:
         database: pf_svc_domains
       test:

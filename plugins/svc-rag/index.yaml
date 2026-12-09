@@ -23,7 +23,7 @@ highlights:
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-rag
-    digest: sha256:711bf716ba6cff4fb6d9256cac9f99cda671ee07ca38aecb815fa2412a049d3c
+    digest: sha256:4313faebb086d0bd99f37586baf2a464022e2ed86f2550231ea7a1e1b9683c13
     published: 2026-12-06
     manifest:
       manifest: v1
@@ -59,6 +59,27 @@ versions:
       open_api:
         - route: POST /api/rag/query
           scope: rag.read
+      mcp_tools:
+        - name: rag.query
+          desc: 在租户企业知识库中执行 BM25 × 向量混合召回检索并返回精准溯源段落
+          route: POST /api/rag/query
+          scope: rag.read
+          input_schema:
+            type: object
+            required:
+              - collectionId
+              - query
+            properties:
+              collectionId:
+                type: integer
+              query:
+                type: string
+              topK:
+                type: integer
+        - name: rag.list_collections
+          desc: 列出当前租户可用的企业知识库集合列表
+          route: GET /api/rag/collections
+          scope: rag.read
       admin_ui:
         path: /console
         embed: true
@@ -66,6 +87,7 @@ versions:
       runtime:
         port: 8080
         health: /healthz
+        outbound_proxy: optional
         env:
           - RAG_DATABASE_URL
           - DATABASE_URL

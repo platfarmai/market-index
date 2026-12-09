@@ -24,7 +24,7 @@ highlights:
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-io
-    digest: sha256:5e2cdd1991135917825291fe29f2932159e52f9cef08411d754a71856710faf0
+    digest: sha256:854ee4f74770c98ad30872e8504dbc156f814dacdb5e7ac7a1c3bccd8fc0d6dd
     published: 2026-12-07
     manifest:
       manifest: v1
@@ -70,19 +70,54 @@ versions:
           scope: io.write
       mcp_tools:
         - name: io.create_export
-          desc: 异步导出业务数据为原生 Excel (.xlsx) 或 CSV（支持敏感列脱敏）并归档至 svc-file
+          desc: 异步导出业务数据（支持字段级动态脱敏）为原生 Excel (.xlsx) 或 CSV 并归档至 svc-file 文件中心
           route: POST /api/io/exports
           scope: io.write
+          input_schema:
+            type: object
+            properties:
+              profileCode:
+                type: string
+              format:
+                type: string
+                enum:
+                  - xlsx
+                  - csv
+                  - jsonl
+              sourcePath:
+                type: string
+              filename:
+                type: string
         - name: io.create_archive
-          desc: 将多个 svc-file 文件异步流式打包为单个 .zip 归档
+          desc: 将多个 svc-file 文件 ID 异步流式打包为单个 .zip 压缩包并归档回 svc-file
           route: POST /api/io/archives
           scope: io.write
+          input_schema:
+            type: object
+            required:
+              - fileIds
+            properties:
+              fileIds:
+                type: array
+                items:
+                  type: integer
+              archiveName:
+                type: string
         - name: io.fetch_remote_url
-          desc: 异步抓取外部 URL 文件并安全转存归档至 svc-file
+          desc: 异步离线拉取外部公网 URL 资源并安全转存至 svc-file 对象存储（内置防 SSRF 保护）
           route: POST /api/io/fetch-url
           scope: io.write
+          input_schema:
+            type: object
+            required:
+              - sourceUrl
+            properties:
+              sourceUrl:
+                type: string
+              filename:
+                type: string
         - name: io.list_tasks
-          desc: 查询当前租户异步导入导出与流转任务进度
+          desc: 查询当前租户异步导入导出、ZIP 归档与离线拉取任务实时进度与结果文件 ID
           route: GET /api/io/tasks
           scope: io.read
       admin_ui:
@@ -97,8 +132,10 @@ versions:
           - DATABASE_URL
           - GATEWAY_URL
           - S3_INTERNAL_ENDPOINT
+          - IO_ALLOW_PRIVATE_FETCH
           - PF_CLIENT_ID
           - PF_CLIENT_SECRET
+          - PF_OUTBOUND_PROXY
       data:
         database: pf_svc_io
       test:

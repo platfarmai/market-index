@@ -23,7 +23,7 @@ highlights:
 versions:
   - version: 0.1.1
     image: ghcr.io/platfarmai/svc-nftmail
-    digest: sha256:596f636a06faa02f3bcebf7ce393798f6179cc165d06dc9c0f8ea2835083a4cd
+    digest: sha256:4f94fd1331d2d974993dc9f0706f6e52da342a82c8d606528279f0c4acc6b85c
     published: 2026-12-07
     manifest:
       manifest: v1
@@ -52,20 +52,20 @@ versions:
           - svc-audit:write
           - svc-realtime:publish
       limits:
-        rate_per_minute: 300
+        rate_per_minute: 600
       roles:
         vocabulary:
           - name: admin
-            desc: 管理 NFT 集合短域名注册与全局反垃圾策略
+            desc: 管理 NFT 集合域名映射与全局风控
           - name: member
-            desc: 收发端到端加密邮件与配置个人持仓门禁
+            desc: 收发加密邮件与管理个人门禁规则
         bootstrap: platform-admin=admin
       exposes:
         scopes:
           - name: nftmail.read
-            desc: 查询钱包与名下 NFT 身份收件箱
+            desc: 读取收件箱与加密信封
           - name: nftmail.send
-            desc: 签发 Web3 与 NFT 身份邮件
+            desc: 签发 Web3/NFT 邮件
       open_api:
         - route: GET /api/nftmail/messages
           scope: nftmail.read
@@ -73,26 +73,80 @@ versions:
           scope: nftmail.send
       mcp_tools:
         - name: nftmail.list_inbox
-          desc: 查询当前用户名下钱包及实时持有 NFT 的收件箱列表
+          desc: 查询当前用户名下已绑定钱包收件箱或实时持有的 NFT 资产收件箱加密邮件列表
           route: GET /api/nftmail/messages
           scope: nftmail.read
-          required_scope: nftmail.read
+          input_schema:
+            type: object
+            properties:
+              nft_handle:
+                type: string
+                description: 可选 NFT 资产句柄（如 bayc-8888 或 bayc#8888），实时校验链上 ownerOf
+              wallet:
+                type: string
+                description: 可选指定已绑定钱包地址过滤
+              folder:
+                type: string
+                enum:
+                  - inbox
+                  - staked
+                  - spam
+                  - all
         - name: nftmail.read_message
-          desc: 读取单封 Web3 邮件元数据与加密信封载荷
+          desc: 读取指定加密信件详情与 E2EE 密文信封（NFT 邮件实时校验当前链上持有权）
           route: GET /api/nftmail/messages/:id
           scope: nftmail.read
-          required_scope: nftmail.read
+          input_schema:
+            type: object
+            required:
+              - id
+            properties:
+              id:
+                type: string
+                description: 邮件 ID 或 messageUid
         - name: nftmail.lookup_public_key
-          desc: 查询目标钱包或 NFT 身份已发布的端到端加密公钥
+          desc: 解析钱包地址、ENS 域名或 NFT 资产句柄当前持有者的 E2EE P-256 加密公钥与门禁邮资策略
           route: GET /api/nftmail/public/keys/:handle
           scope: nftmail.read
-          required_scope: nftmail.read
+          input_schema:
+            type: object
+            required:
+              - handle
+            properties:
+              handle:
+                type: string
+                description: 收件句柄（0x... / vitalik.eth / bayc-8888）
         - name: nftmail.send_mail
-          desc: 向目标钱包、ENS 或 NFT 身份发送邮件（需人工审批确认）
+          desc: 向钱包地址、ENS 域名或 NFT 资产句柄发送 E2EE 端到端加密邮件（自动执行 Token-Gated 验资或微额邮资质押）
           route: POST /api/nftmail/messages/send
           scope: nftmail.send
-          required_scope: nftmail.send
           approval_required: true
+          input_schema:
+            type: object
+            required:
+              - to
+              - subject
+            properties:
+              fromWallet:
+                type: string
+              to:
+                type: string
+                description: 收件句柄（如 0x...、vitalik.eth 或 bayc-8888@nftmail.local）
+              subject:
+                type: string
+              encryptionMode:
+                type: string
+                enum:
+                  - e2ee_p256_aesgcm
+                  - plaintext
+              ephemeralPubKey:
+                type: string
+              ivHex:
+                type: string
+              ciphertext:
+                type: string
+              plaintext:
+                type: string
       admin_ui:
         path: /console
         embed: true
@@ -102,7 +156,13 @@ versions:
         health: /healthz
         env:
           - NFTMAIL_DATABASE_URL
+          - DATABASE_URL
           - JWT_PUBLIC_KEY_FILE
+          - GATEWAY_URL
+          - S3_INTERNAL_ENDPOINT
+          - PF_CLIENT_ID
+          - PF_CLIENT_SECRET
+          - PF_ACCEPT_SERVICE_TOKENS
       data:
         database: pf_svc_nftmail
       test:

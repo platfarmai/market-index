@@ -23,7 +23,7 @@ highlights:
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-crypto
-    digest: sha256:3ef1f2b00f907a0e56f4f408be2df5fd1e76724827b86d97799a68103ce5f52d
+    digest: sha256:4f86e692d860ddf03b72356cc5893e0c62e7959c421465fe874061f274a744ed
     published: 2026-12-05
     manifest:
       manifest: v1
@@ -62,8 +62,8 @@ versions:
         port: 8080
         health: /healthz
         env:
-          - DATABASE_URL
           - CRYPTO_DATABASE_URL
+          - DATABASE_URL
           - CRYPTO_SECRET_KEY
           - GATEWAY_URL
       data:

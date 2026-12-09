@@ -22,7 +22,7 @@ highlights:
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-edge
-    digest: sha256:165de2f7135cce9df39cb052b5e0dccd61530240947c12c1d38a1e8cb46a7135
+    digest: sha256:d557b0f49616c6aabc7715a9cf222bb1295d82ebf6095f4be41beec54bb054cf
     published: 2026-12-07
     manifest:
       manifest: v1
@@ -69,14 +69,56 @@ versions:
           scope: edge.invoke
       mcp_tools:
         - name: edge.list_nodes
-          desc: 查询当前租户在线与已注册的异地边缘算力节点列表及实时 RTT 延迟
+          desc: 查询当前租户下的异地边缘算力节点列表、实时在线状态、RTT 延迟与已授权能力交集
           route: GET /api/edge/nodes
           scope: edge.read
+          approval_required: false
+          input_schema:
+            type: object
+            properties:
+              onlineOnly:
+                type: boolean
+                description: 是否仅过滤当前在线节点
+              capability:
+                type: string
+                description: 按已就绪边缘能力名称过滤（如 ollama、vllm、vision）
         - name: edge.invoke_capability
-          desc: 经多路复用安全连接调用指定能力池（如 ollama/vllm）中的最低延迟在线边缘节点（需人工确认）
+          desc: 通过单向加密反向 WebSocket 隧道按最低 RTT 路由调用当前租户已授权的边缘算力服务（外部边缘执行，强制触发 svc-mesh 人工审批闸门）
           route: POST /api/edge/pool/:capability/invoke
           scope: edge.invoke
           approval_required: true
+          input_schema:
+            type: object
+            required:
+              - capability
+            properties:
+              capability:
+                type: string
+                description: 边缘能力池名称（如 ollama、vllm、vision）
+              method:
+                type: string
+                enum:
+                  - GET
+                  - POST
+                  - PUT
+                  - PATCH
+                  - DELETE
+                description: 转发 HTTP 方法（默认 POST）
+              path:
+                type: string
+                description: 目标边缘服务子路径（如 /v1/models 或 /api/generate）
+              query:
+                type: string
+                description: 可选 URL 查询参数串
+              headers:
+                type: object
+                description: 可选业务请求头（平台 JWT 会被强制剥离）
+              body:
+                type: object
+                description: 可选 JSON 请求体
+              timeoutMs:
+                type: integer
+                description: 超时时间毫秒（默认 30000）
       admin_ui:
         path: /console
         embed: true

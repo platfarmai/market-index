@@ -23,7 +23,7 @@ highlights:
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-sub
-    digest: sha256:42bfe503082514fc57779ee47efd2416463684d095e63efe8c11c5cebd4e6bdd
+    digest: sha256:08186bc25b82f1d40e4777e57865e699c345cf568d195ffffa5f85b205eb6838
     published: 2026-12-06
     manifest:
       manifest: v1
@@ -63,6 +63,22 @@ versions:
             desc: 查询租户当前套餐权益与配额
           - name: sub.write
             desc: 创建订阅订单与兑换卡密
+      mcp_tools:
+        - name: sub.current_entitlement
+          desc: 查询当前租户生效中的商业化套餐等级、到期时间、席位与额度余额
+          route: GET /api/sub/current
+          scope: sub.read
+        - name: sub.redeem_code
+          desc: 为当前租户核销促销兑换码或 VIP 激活卡密
+          route: POST /api/sub/redeem
+          scope: sub.write
+          input_schema:
+            type: object
+            required:
+              - code
+            properties:
+              code:
+                type: string
       admin_ui:
         path: /console
         embed: true
@@ -74,6 +90,7 @@ versions:
           - SUB_DATABASE_URL
           - DATABASE_URL
           - SUB_WEBHOOK_SECRET
+          - PAY_WEBHOOK_SECRET
           - GATEWAY_URL
           - PF_CLIENT_ID
           - PF_CLIENT_SECRET

@@ -19,14 +19,14 @@ highlights:
   - 零重复金币表：金币扣费与中奖入账 100% 委托底座 svc-billing 幂等处理，支持金币、再来一次、兑换码/优惠券与实物履约奖品
   - 跨插件奖励枢纽：暴露幂等 POST /api/lottery/tickets/grant 接口，供推广 (svc-affiliate)、视频悬赏 (svc-bounty) 与口碑评价 (svc-reviews) 一键发放抽奖次数
 versions:
-  - version: 0.1.0
+  - version: 0.1.1
     image: ghcr.io/platfarmai/svc-lottery
-    digest: sha256:8fd92645437a2af4dd36fa281604fb4e9322f4e0d3d50756443cfc4d954112f0
-    published: 2026-12-07
+    digest: sha256:daf166a6dcbbec731ac3d3e15203aefcd07d1ffcbbde36f82a3b58a553e1433e
+    published: 2026-12-09
     manifest:
       manifest: v1
       id: svc-lottery
-      version: 0.1.0
+      version: 0.1.1
       lang: go
       mount:
         path: /api/lottery
@@ -79,15 +79,82 @@ versions:
           desc: 查询当前租户下的抽奖活动列表、每日免费次数、金币单抽定价与奖池库存汇总
           route: GET /api/lottery/campaigns
           scope: lottery.read
+          approval_required: false
+          input_schema:
+            type: object
+            properties:
+              enabled_only:
+                type: boolean
+                description: 是否仅筛选启用中的活动
         - name: lottery.grant_tickets
-          desc: 为指定用户幂等发放额外抽奖券（需人工审批确认）
+          desc: 为指定用户幂等发放额外抽奖券（涉及权益资产发放，强制触发 svc-mesh 人工审批闸门）
           route: POST /api/lottery/tickets/grant
           scope: lottery.grant
           approval_required: true
+          input_schema:
+            type: object
+            required:
+              - user_id
+              - tickets
+              - idempotency_key
+            properties:
+              campaign_code:
+                type: string
+                description: 活动编码（可选，留空默认发放到租户当前主启用活动）
+              user_id:
+                type: string
+                description: 目标用户 ID
+              tickets:
+                type: integer
+                description: 发放抽奖券数量（正整数）
+              source:
+                type: string
+                enum:
+                  - affiliate
+                  - bounty
+                  - reviews
+                  - admin
+                  - prize_extra_draw
+                description: 发放来源标识（默认 admin）
+              source_ref:
+                type: string
+                description: 上游业务关联单号（如悬赏提交 ID、评价 ID）
+              idempotency_key:
+                type: string
+                description: 租户级严格幂等键（重复调用返回 duplicate=true 而不重复发券）
         - name: lottery.list_draws
-          desc: 查询当前租户下的用户抽奖记录、消耗渠道、中奖类型与兑奖状态
+          desc: 查询当前租户下的用户抽奖记录、消耗渠道、中奖类型、兑奖码状态与 svc-billing 同步结果
           route: GET /api/lottery/draws
           scope: lottery.read
+          approval_required: false
+          input_schema:
+            type: object
+            properties:
+              campaign_code:
+                type: string
+                description: 按活动编码筛选
+              user_id:
+                type: string
+                description: 按用户 ID 筛选
+              prize_type:
+                type: string
+                enum:
+                  - coins
+                  - extra_draw
+                  - coupon
+                  - item
+                  - empty
+                description: 按奖品类型筛选
+              fulfillment_status:
+                type: string
+                enum:
+                  - fulfilled
+                  - pending_claim
+                  - none
+                description: 按履约状态筛选
+              limit:
+                type: integer
+                description: 单页条数（默认 50，最大 200）
       admin_ui:
         path: /console
         embed: true

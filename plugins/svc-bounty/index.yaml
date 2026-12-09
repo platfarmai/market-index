@@ -20,14 +20,14 @@ highlights:
   - 合规公开指标巡检 + 凭证复核：通过 pfnet 防 SSRF 客户端（可选联动 svc-scout）读取公开 JSON-LD/oEmbed 互动量，遇到受限页面自动转入截图人工复核
   - 点赞/转发阶梯差额发奖：视频热度持续上涨多次复核时，依靠数据库唯一锁仅补发新跨过里程碑梯度的差额固定金币 (svc-billing) 与抽奖券 (svc-lottery)
 versions:
-  - version: 0.1.0
+  - version: 0.1.1
     image: ghcr.io/platfarmai/svc-bounty
-    digest: sha256:2b33d67a8e27130d387a13de75748e777104c5b7a938aa19a2c811623469d8f5
-    published: 2026-12-07
+    digest: sha256:36643315604803a9e2d88274edd23a48e0b8528dd5daed9be279002d34f5c9c5
+    published: 2026-12-09
     manifest:
       manifest: v1
       id: svc-bounty
-      version: 0.1.0
+      version: 0.1.1
       lang: go
       mount:
         path: /api/bounty
@@ -80,18 +80,83 @@ versions:
           scope: bounty.review
       mcp_tools:
         - name: bounty.list_campaigns
-          desc: 查询当前租户的视频宣发悬赏活动列表与点赞/转发里程碑奖励梯度
+          desc: 查询当前租户的视频宣发悬赏活动列表、防冒领标签要求及点赞/转发里程碑奖励梯度
           route: GET /api/bounty/campaigns
           scope: bounty.read
+          approval_required: false
+          input_schema:
+            type: object
+            properties:
+              enabled:
+                type: boolean
+                description: 可选按启用状态筛选悬赏活动
         - name: bounty.list_submissions
-          desc: 查询当前租户下的创作者宣发视频投稿记录及累计发放金币与抽奖次数
+          desc: 查询当前租户下的创作者宣发视频投稿记录、互动指标来源及累计发放金币与抽奖次数
           route: GET /api/bounty/submissions
           scope: bounty.read
+          approval_required: false
+          input_schema:
+            type: object
+            properties:
+              campaign_code:
+                type: string
+                description: 按悬赏活动代号筛选
+              status:
+                type: string
+                enum:
+                  - pending_review
+                  - approved
+                  - rejected
+                description: 按审核状态筛选
+              platform:
+                type: string
+                enum:
+                  - youtube
+                  - tiktok
+                  - x
+                  - facebook
+                  - instagram
+                  - other
+                description: 按视频平台筛选
+              limit:
+                type: integer
+                description: 单页返回条数（默认 50，最大 200）
         - name: bounty.review_submission
-          desc: 审核创作者宣发视频投稿并按里程碑差额幂等发放固定金币与抽奖次数（需人工审批确认）
+          desc: 审核创作者宣发视频投稿并核定播放/点赞/转发数，自动按里程碑差额幂等发放固定金币（svc-billing）与抽奖次数（svc-lottery）
           route: POST /api/bounty/submissions/review
           scope: bounty.review
           approval_required: true
+          input_schema:
+            type: object
+            required:
+              - sub_no
+              - status
+            properties:
+              sub_no:
+                type: string
+                description: 投稿单号（如 SUB-20261207-XXXXXXXX）
+              status:
+                type: string
+                enum:
+                  - approved
+                  - rejected
+                  - pending_review
+                description: 审核结论（approved 时自动按已达标且未发放的里程碑梯度补发金币与抽奖券）
+              views_count:
+                type: integer
+                description: 核定播放量
+              likes_count:
+                type: integer
+                description: 核定点赞数
+              shares_count:
+                type: integer
+                description: 核定转发/分享数
+              tag_verified:
+                type: boolean
+                description: 是否已核验防冒领专属标签与必带关键词
+              reject_reason:
+                type: string
+                description: 驳回原因（status=rejected 时填写）
       admin_ui:
         path: /console
         embed: true

@@ -19,14 +19,14 @@ highlights:
   - 零明文 PII 反作弊风控：自邀硬拦截、单账号终身唯一绑定、客户端 IP + 租户盐 SHA-256 哈希 24 小时注册速率上限自动熔断
   - 冷静期结算与退款追回：支持即时结算或 N 小时防退单冻结窗口，订单发生退款自动标记 clawed_back 阻断佣金流失，到期自动发放金币与抽奖次数
 versions:
-  - version: 0.1.0
+  - version: 0.1.1
     image: ghcr.io/platfarmai/svc-affiliate
-    digest: sha256:2207071d00d1d8b2d0dd6f8782267224a32e5a3bd9eb9729a15539aa631106a3
-    published: 2026-12-07
+    digest: sha256:130d48cc74a19b0392225364993fc9ad6f3f81f3ef6b076033abffcf839a91c5
+    published: 2026-12-09
     manifest:
       manifest: v1
       id: svc-affiliate
-      version: 0.1.0
+      version: 0.1.1
       lang: go
       mount:
         path: /api/affiliate
@@ -79,18 +79,68 @@ versions:
           scope: affiliate.read
       mcp_tools:
         - name: affiliate.get_program
-          desc: 查询当前租户的推广裂变与分佣计划配置
+          desc: 查询当前租户的推广裂变与分佣计划配置（注册奖励金币/抽奖次数、首单奖励、订单分佣比例 bps、冷静期与 IP 防刷上限）
           route: GET /api/affiliate/program
           scope: affiliate.read
+          approval_required: false
+          input_schema:
+            type: object
+            properties: {}
         - name: affiliate.record_order
-          desc: 上报已支付订单并计算推广分佣与首单奖励（需人工审批确认）
+          desc: 上报已支付订单并计算推广分佣与首单奖励（支持幂等 order_no，按冷静期即时结算或进入待结算队列）
           route: POST /api/affiliate/conversions/order
           scope: affiliate.write
           approval_required: true
+          input_schema:
+            type: object
+            required:
+              - order_no
+              - buyer_user_id
+              - amount_micros
+            properties:
+              order_no:
+                type: string
+                description: 业务订单号（租户内幂等键 order:<order_no>）
+              buyer_user_id:
+                type: integer
+                description: 下单买家用户 ID
+              ref_code:
+                type: string
+                description: 可选直传邀请码（买家尚未绑定推荐关系时首单补绑）
+              amount_micros:
+                type: integer
+                description: 订单实付金额微单位（1.00 = 1000000）
+              currency:
+                type: string
+                description: 3 位大写币种（默认 USD）
         - name: affiliate.list_rewards
-          desc: 查询当前租户下的推广注册奖励与订单分佣结算流水
+          desc: 查询当前租户下的推广注册奖励与订单分佣结算流水（支持按状态、触发类型与推广员筛选）
           route: GET /api/affiliate/rewards
           scope: affiliate.read
+          approval_required: false
+          input_schema:
+            type: object
+            properties:
+              status:
+                type: string
+                enum:
+                  - pending
+                  - settled
+                  - clawed_back
+                  - rejected_fraud
+                description: 按结算状态筛选
+              trigger_type:
+                type: string
+                enum:
+                  - signup
+                  - order
+                description: 按奖励触发类型筛选
+              promoter_user_id:
+                type: integer
+                description: 按推广员用户 ID 筛选
+              limit:
+                type: integer
+                description: 单页条数（默认 50，最大 200）
       admin_ui:
         path: /console
         embed: true

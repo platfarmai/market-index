@@ -19,14 +19,14 @@ highlights:
   - 履约后自动邀评且零明文 PII：买家邮箱仅在内存完成 SHA-256 哈希，自动绑定 referenceId=order_no 调用 Trustpilot Invitation API 并联动 svc-notify 发信
   - 真实评价核验自动发奖：支持 Trustpilot API 同步与常量时间 Webhook 验签，匹配订单号幂等调用 svc-billing 发固定金币与 svc-lottery 发抽奖次数
 versions:
-  - version: 0.1.0
+  - version: 0.1.1
     image: ghcr.io/platfarmai/svc-reviews
-    digest: sha256:3cdd69659a4f60b85fd6a91795360ac792efa82ceefac2fb53785d0e91cb29fe
-    published: 2026-12-07
+    digest: sha256:0c72f4603434a3235e5493fa26f838e8ac06a3c3a1fa09cb16f63aa105b6d608
+    published: 2026-12-09
     manifest:
       manifest: v1
       id: svc-reviews
-      version: 0.1.0
+      version: 0.1.1
       lang: go
       mount:
         path: /api/reviews
@@ -81,17 +81,63 @@ versions:
           scope: reviews.sync
       mcp_tools:
         - name: reviews.get_summary
-          desc: 查询指定站点的 Trustpilot 口碑评分汇总与精选评价
+          desc: 查询指定站点的 Trustpilot 口碑评分汇总（trust_score、星级分布、总评价数、发奖统计与精选评价）
           route: GET /api/reviews/units/:siteKey
           scope: reviews.read
+          approval_required: false
+          input_schema:
+            type: object
+            required:
+              - siteKey
+            properties:
+              siteKey:
+                type: string
+                description: 站点唯一标识（如 clearfell、mmom、gamesites）
         - name: reviews.create_invitation
-          desc: 为已完成订单生成 Trustpilot 专属邀评链接（零明文客户邮箱入库）
+          desc: 为已完成订单生成 Trustpilot 专属邀评链接（客户邮箱内存即刻 SHA-256 哈希零明文入库，自动绑定 referenceId=order_no 并可选通过 svc-notify 发送邀评邮件）
           route: POST /api/reviews/invitations
           scope: reviews.invite
+          approval_required: false
+          input_schema:
+            type: object
+            required:
+              - site_key
+              - order_no
+            properties:
+              site_key:
+                type: string
+                description: 站点唯一标识
+              order_no:
+                type: string
+                description: 业务订单号（将作为 Trustpilot referenceId 用于核验发奖匹配）
+              buyer_user_id:
+                type: integer
+                description: 买家用户 ID（可选，用于联动发奖归属）
+              customer_email:
+                type: string
+                description: 买家邮箱（仅内存调用邀评 API/发信，服务端即刻 SHA-256 哈希绝不落库明文）
+              customer_name:
+                type: string
+                description: 买家称呼（可选）
+              locale:
+                type: string
+                description: 语言区域（如 en、en-US、de，默认 en）
+              redirect_url:
+                type: string
+                description: 评价完成后跳转回站点的 URL（可选）
         - name: reviews.sync_unit
-          desc: 从 Trustpilot API 同步指定站点的最新评分与评价并触发匹配订单奖励
+          desc: 从 Trustpilot API 同步指定站点的最新 trust_score、星级分布与评价列表，并幂等触发匹配订单的金币与抽奖券奖励
           route: POST /api/reviews/units/:siteKey/sync
           scope: reviews.sync
+          approval_required: false
+          input_schema:
+            type: object
+            required:
+              - siteKey
+            properties:
+              siteKey:
+                type: string
+                description: 站点唯一标识
       admin_ui:
         path: /console
         embed: true
