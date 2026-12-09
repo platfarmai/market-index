@@ -24,7 +24,7 @@ highlights:
 versions:
   - version: 0.1.1
     image: ghcr.io/platfarmai/svc-dex
-    digest: sha256:7f0af5fbf28519fe5114786f5d13d6574728b44ea1830012d8a2ab0fc79782e4
+    digest: sha256:ca369241fa0e634bb29773b80812df48be171a39b7b7fba51b9daad630123ea0
     published: 2026-12-07
     manifest:
       manifest: v1

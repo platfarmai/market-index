@@ -23,7 +23,7 @@ highlights:
 versions:
   - version: 0.1.1
     image: ghcr.io/platfarmai/svc-scout
-    digest: sha256:10bb3b9c11c25d7b0656ce10f69be2d85609ed244f6f67cfd8af54f6e855b7e3
+    digest: sha256:42ce65f8bceaf26d65efcada98e17c3c50a2fa335ceb02d00a567570512e7537
     published: 2026-12-07
     manifest:
       manifest: v1

@@ -24,7 +24,7 @@ highlights:
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-pay
-    digest: sha256:1cfc35ed4ca5400a7eff438f6c209ce4159852889f2bf7040a5859a46e8b1291
+    digest: sha256:caa41ca3072cb7e90c16e86090e0caff44b59a9fe3fce28d2c0de67200425ceb
     published: 2026-12-04
     manifest:
       manifest: v1

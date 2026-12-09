@@ -21,7 +21,7 @@ highlights:
 versions:
   - version: 0.1.1
     image: ghcr.io/platfarmai/svc-affiliate
-    digest: sha256:130d48cc74a19b0392225364993fc9ad6f3f81f3ef6b076033abffcf839a91c5
+    digest: sha256:83c1fb37ecd68ab7066d4b1e8ee561b6ab2076b1c6b64b643bd4aa70be272629
     published: 2026-12-09
     manifest:
       manifest: v1

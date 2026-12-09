@@ -22,7 +22,7 @@ highlights:
 versions:
   - version: 0.1.1
     image: ghcr.io/platfarmai/svc-bounty
-    digest: sha256:36643315604803a9e2d88274edd23a48e0b8528dd5daed9be279002d34f5c9c5
+    digest: sha256:6ed95f5203e396c52de1b2324fc9b1fa7b266ccce399912de20f0a39d7b4f3e3
     published: 2026-12-09
     manifest:
       manifest: v1

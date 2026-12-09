@@ -23,7 +23,7 @@ highlights:
 versions:
   - version: 0.1.1
     image: ghcr.io/platfarmai/svc-seo
-    digest: sha256:a6f68d4613ace11dcbb282647af4bcf3572d8e3861f8ef5ae118a01c58de3cd8
+    digest: sha256:41e54ad5bc1619674ded5715cd8a1c0f7c8d945854017959b3edc6860aac602e
     published: 2026-12-09
     manifest:
       manifest: v1

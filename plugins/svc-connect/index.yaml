@@ -24,7 +24,7 @@ highlights:
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-connect
-    digest: sha256:5cc3c3108ad011e47764757d41e5e8d24096a71d034814de54186764e613c85e
+    digest: sha256:a4599febea3ab4439fbb215bb04fff80d368eae32b3a7c0b2f1d2a294e019fcf
     published: 2026-12-07
     manifest:
       manifest: v1

@@ -22,7 +22,7 @@ highlights:
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-edge
-    digest: sha256:d557b0f49616c6aabc7715a9cf222bb1295d82ebf6095f4be41beec54bb054cf
+    digest: sha256:f9a448e2ab8c89e608c5457b93d3220eb6070e651d5c0f0571c1a93d7499bf7a
     published: 2026-12-07
     manifest:
       manifest: v1
