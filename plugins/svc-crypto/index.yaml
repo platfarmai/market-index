@@ -1,0 +1,72 @@
+id: svc-crypto
+title: 双向接口加密与防重放隧道 (CryptoShield)
+desc: 基于 ECDH P-256 / PSK + HKDF-SHA256 + AES-256-GCM 的全密文 API 代理隧道与密钥轮换中心，防抓包逆向、防重放攻击，目标业务服务零改代码。
+category: 安全与风控
+icon: shield
+author: PlatFarm Official
+license: Apache-2.0
+repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-crypto
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-crypto
+tags:
+  - encryption
+  - ecdh
+  - aes-gcm
+  - anti-replay
+  - webcrypto
+  - security
+  - tunnel
+highlights:
+  - 零改业务代码全密文隧道：客户端将真实 method/path/body 整包加密发往 POST /api/crypto/tunnel，抓包工具看不见目标路由与任何明文参数
+  - 100% 浏览器原生 WebCrypto 兼容：采用标准 ECDH P-256 + HKDF-SHA256 + AES-256-GCM，前端无需安装任何第三方 JS 加密库
+  - 集群级防重放与无感轮换：时间戳窗口 + 数据库原子 Nonce 去重拦截重放包；主密钥轮换自动保留 retiring 宽限态不断连
+  - 内置在线 WebCrypto 联调沙箱与 Go 直连中间件 SDK (sdk/go/pfcrypto)
+versions:
+  - version: 0.1.0
+    image: ghcr.io/platfarmai/svc-crypto
+    digest: sha256:45177b6cebeaaede86a36ceed8837bc48a20eeb1a4b9993209ab6d92e198c2ea
+    published: 2026-12-05
+    manifest:
+      manifest: v1
+      id: svc-crypto
+      version: 0.1.0
+      lang: go
+      mount:
+        path: /api/crypto
+        strip_path: false
+        public_routes:
+          - GET /public/*
+          - POST /public/*
+          - POST /tunnel
+      auth:
+        required: true
+        accept_service_tokens:
+          - "*"
+      permissions:
+        needs_identity: true
+      limits:
+        rate_per_minute: 1200
+      roles:
+        vocabulary:
+          - name: admin
+            desc: 管理非对称密钥轮换、加密接入通道与允许转发路径策略
+        bootstrap: platform-admin=admin
+      exposes:
+        scopes:
+          - name: crypto.tunnel
+            desc: 通过加密隧道调用受保护 API
+      admin_ui:
+        path: /console
+        embed: true
+        title: 接口加密
+      runtime:
+        port: 8080
+        health: /healthz
+        env:
+          - CRYPTO_DATABASE_URL
+          - DATABASE_URL
+          - CRYPTO_SECRET_KEY
+          - GATEWAY_URL
+      data:
+        database: pf_svc_crypto
+      test:
+        command: /contract-test

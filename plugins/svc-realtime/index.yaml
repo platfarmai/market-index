@@ -1,0 +1,157 @@
+id: svc-realtime
+title: 多协议长连接与实时网关 (SSE / WS / TCP / gRPC / QUIC)
+desc: 统一多协议长连接接入网关：一套多租户 Hub 同时承载浏览器 SSE、全双工 WebSocket、原生 TCP（NDJSON/长度前缀）、gRPC 双向流与 QUIC 流，内置房间 Presence 在线状态、上行 HTTP RPC 转发、Redis Pub/Sub 跨机广播与零依赖浏览器 SDK。
+category: 实时通信与网关
+icon: activity
+author: PlatFarm Official
+license: Apache-2.0
+repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-realtime
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-realtime
+tags:
+  - websocket
+  - sse
+  - tcp
+  - grpc
+  - quic
+  - rpc
+  - presence
+  - realtime
+  - pubsub
+  - redis
+highlights:
+  - 五协议统一接入：浏览器 SSE（Last-Event-ID 续传）、全双工 RFC 6455 WebSocket、原生 TCP（首字节自动识别 NDJSON / 4-Byte 长度前缀）、原生 gRPC（Unary + Server/Bidi Stream）与原生 QUIC 双向流（quic-go），各协议端口按需开关
+  - 上行 RPC 路由转发：内置 rt_routes 规则表，长连接客户端通过 WS/TCP/gRPC/QUIC 发送事件可自动带租户身份转发至业务微服务 HTTP 接口并回传 __ack，业务服务零长连接代码
+  - 房间 Presence 与在线治理：支持 room:* 成员实时在线统计、presence.join/leave 自动广播与跨协议强制踢线（POST /kick）
+  - 单机极简 → 多机水平扩展：原生 TCP RESP2 Redis Pub/Sub 跨节点广播 + 零依赖浏览器客户端 client/pf-realtime.js（原生 WS + SSE 自动降级 + Promise Ack，直接替代 socket.io-client）
+versions:
+  - version: 0.2.0
+    image: ghcr.io/platfarmai/svc-realtime
+    digest: sha256:0991a7fb84f59589bab6a79abc0a8b2f505b6f8ebe1290c8f3f938d965dd02f9
+    published: 2026-12-07
+    manifest:
+      manifest: v1
+      id: svc-realtime
+      version: 0.2.0
+      lang: go
+      mount:
+        path: /api/realtime
+        strip_path: false
+      auth:
+        required: true
+        accept_service_tokens:
+          - "*"
+      permissions:
+        needs_identity: true
+      limits:
+        rate_per_minute: 2400
+      roles:
+        vocabulary:
+          - name: admin
+            desc: 管理多协议实时连接监控、房间在线态踢人、上游 RPC 路由配置、事件账本与广播调试
+        bootstrap: platform-admin=admin
+      exposes:
+        scopes:
+          - name: publish
+            desc: 向指定租户、用户或主题实时推送 SSE / WebSocket / TCP / gRPC / QUIC 事件
+      mcp_tools:
+        - name: realtime.push
+          desc: 向在线多协议客户端（SSE / WebSocket / TCP / gRPC / QUIC）实时推送通知或业务事件
+          route: POST /api/realtime/publish
+          scope: publish
+          input_schema:
+            type: object
+            required:
+              - event
+              - data
+            properties:
+              tenantId:
+                type: integer
+              userId:
+                type: integer
+              topic:
+                type: string
+              event:
+                type: string
+              data:
+                type: object
+        - name: realtime.presence
+          desc: 查询指定租户或房间主题（如 room:lobby）当前的在线用户数、连接数与多协议分布快照
+          route: GET /api/realtime/presence
+          scope: publish
+          input_schema:
+            type: object
+            properties:
+              tenantId:
+                type: integer
+              topic:
+                type: string
+      admin_ui:
+        path: /console
+        embed: true
+        title: 实时网关
+      runtime:
+        port: 8080
+        health: /healthz
+        env:
+          - REALTIME_DATABASE_URL
+          - DATABASE_URL
+          - PF_REDIS_URL
+          - REALTIME_TCP_ADDR
+          - REALTIME_GRPC_ADDR
+          - REALTIME_QUIC_ADDR
+          - REALTIME_TLS_CERT
+          - REALTIME_TLS_KEY
+          - REALTIME_PROTOCOL_SECRET
+          - REALTIME_ALLOWED_ORIGINS
+          - GATEWAY_URL
+          - PF_CLIENT_ID
+          - PF_CLIENT_SECRET
+          - PF_OUTBOUND_PROXY
+      data:
+        database: pf_svc_realtime
+      test:
+        command: /contract-test
+  - version: 0.1.0
+    image: ghcr.io/platfarmai/svc-realtime
+    digest: sha256:185e7168a643ab055090c63df78fb491e352966e8f35b0ddcc023e9fa8980f5b
+    published: 2026-12-06
+    manifest:
+      manifest: v1
+      id: svc-realtime
+      version: 0.1.0
+      lang: go
+      mount:
+        path: /api/realtime
+        strip_path: false
+      auth:
+        required: true
+        accept_service_tokens:
+          - "*"
+      permissions:
+        needs_identity: true
+      limits:
+        rate_per_minute: 2400
+      roles:
+        vocabulary:
+          - name: admin
+            desc: 管理实时连接监控、查看全租户事件账本与在线广播调试
+        bootstrap: platform-admin=admin
+      exposes:
+        scopes:
+          - name: publish
+            desc: 向指定租户、用户或主题实时推送 WebSocket / SSE 事件
+      admin_ui:
+        path: /console
+        embed: true
+        title: 实时推送
+      runtime:
+        port: 8080
+        health: /healthz
+        env:
+          - REALTIME_DATABASE_URL
+          - DATABASE_URL
+          - PF_REDIS_URL
+      data:
+        database: pf_svc_realtime
+      test:
+        command: /contract-test

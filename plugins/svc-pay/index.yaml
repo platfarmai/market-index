@@ -1,0 +1,203 @@
+id: svc-pay
+title: 多渠道收付中心 (PayHub)
+desc: 统一封装 Stripe、PayPal、微信支付 v3、支付宝、彩虹易支付与零配置沙箱收银台，专注收款、原路退款、打款转账与主动查单。
+category: 支付与商业化
+icon: credit-card
+author: PlatFarm Official
+license: Apache-2.0
+repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-pay
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-pay
+tags:
+  - stripe
+  - paypal
+  - wxpay
+  - alipay
+  - epay
+  - payment
+  - refund
+  - transfer
+highlights:
+  - 6 大渠道开箱即用：Stripe Checkout/Connect、PayPal Orders v2/Payouts、微信支付 v3 直连、支付宝开放平台直连、彩虹易支付与零配置沙箱
+  - 4 大核心原语闭环：幂等收款下单、FOR UPDATE 防超退两阶段原路退款、单笔打款转账、上游主动查单自愈
+  - 多机无状态安全：AES-256-GCM 渠道密钥加密落库（PostgreSQL 集群主密钥自举），国内直连与海外代理自动分流
+  - 开放平台就绪：内置 9 条细粒度 OpenAPI 路由与 Scope，支持外部系统通过 open-gateway 安全接入
+versions:
+  - version: 0.1.0
+    image: ghcr.io/platfarmai/svc-pay
+    digest: sha256:f339672fea3f8d1bb4eba9d0ccee63a41d52853ef33e1b17ca0efb450c32d6d0
+    published: 2026-12-04
+    manifest:
+      manifest: v1
+      id: svc-pay
+      version: 0.1.0
+      lang: go
+      mount:
+        path: /api/pay
+        strip_path: false
+        public_routes:
+          - POST /notify/*
+          - GET /checkout/*
+          - POST /checkout/*
+      auth:
+        required: true
+        accept_service_tokens:
+          - "*"
+      permissions:
+        needs_identity: true
+        calls:
+          - svc-billing:topup
+          - svc-audit:write
+        optional_calls:
+          - svc-sub:sub.write
+          - svc-catalog:catalog.reserve
+          - svc-realtime:publish
+      limits:
+        rate_per_minute: 600
+      roles:
+        vocabulary:
+          - name: admin
+            desc: 配置收付渠道密钥、发起转账打款与原路退款
+          - name: operator
+            desc: 查看订单流水、主动向上游查单同步与常规退款
+        bootstrap: platform-admin=admin
+      exposes:
+        scopes:
+          - name: pay.order.write
+            desc: 创建或关闭收款订单
+          - name: pay.order.read
+            desc: 查询收款单、退款单、转账单与汇总
+          - name: pay.refund.write
+            desc: 发起原路全额或部分退款
+          - name: pay.transfer.write
+            desc: 发起商家转账/单笔打款
+      open_api:
+        - route: POST /api/pay/v1/orders
+          scope: pay.order.write
+        - route: GET /api/pay/v1/orders/*
+          scope: pay.order.read
+        - route: POST /api/pay/v1/orders/*/close
+          scope: pay.order.write
+        - route: POST /api/pay/v1/orders/*/sync
+          scope: pay.order.read
+        - route: POST /api/pay/v1/refunds
+          scope: pay.refund.write
+        - route: GET /api/pay/v1/refunds/*
+          scope: pay.order.read
+        - route: POST /api/pay/v1/transfers
+          scope: pay.transfer.write
+        - route: GET /api/pay/v1/transfers/*
+          scope: pay.order.read
+        - route: GET /api/pay/v1/summary
+          scope: pay.order.read
+      mcp_tools:
+        - name: pay.summary
+          desc: 查询当前租户收款、退款与净收入统计汇总
+          route: GET /api/pay/v1/summary
+          scope: pay.order.read
+        - name: pay.create_order
+          desc: 创建多渠道收款单（微信/支付宝/Stripe/PayPal/沙箱）并返回收银台链接
+          route: POST /api/pay/v1/orders
+          scope: pay.order.write
+          input_schema:
+            type: object
+            required:
+              - mchOrderNo
+              - ifCode
+              - amount
+              - subject
+            properties:
+              mchOrderNo:
+                type: string
+              ifCode:
+                type: string
+              bizOrderNo:
+                type: string
+              channel:
+                type: string
+              wayCode:
+                type: string
+              amount:
+                type: integer
+              currency:
+                type: string
+              subject:
+                type: string
+              notifyUrl:
+                type: string
+        - name: pay.refund
+          desc: 对已支付订单发起原路全额或部分退款（资金高危操作，强制触发人工审批闸门）
+          route: POST /api/pay/v1/refunds
+          scope: pay.refund.write
+          approval_required: true
+          input_schema:
+            type: object
+            required:
+              - payOrderNo
+              - mchRefundNo
+              - refundAmount
+            properties:
+              payOrderNo:
+                type: string
+              orderNo:
+                type: string
+              mchOrderNo:
+                type: string
+              mchRefundNo:
+                type: string
+              refundAmount:
+                type: integer
+              amount:
+                type: integer
+              reason:
+                type: string
+        - name: pay.transfer
+          desc: 向指定收款账号发起单笔打款转账（资金高危操作，强制触发人工审批闸门）
+          route: POST /api/pay/v1/transfers
+          scope: pay.transfer.write
+          approval_required: true
+          input_schema:
+            type: object
+            required:
+              - mchTransferNo
+              - ifCode
+              - amount
+              - payeeAccount
+            properties:
+              mchTransferNo:
+                type: string
+              ifCode:
+                type: string
+              amount:
+                type: integer
+              currency:
+                type: string
+              payeeAccount:
+                type: string
+              payeeName:
+                type: string
+              remark:
+                type: string
+              idempotencyKey:
+                type: string
+      admin_ui:
+        path: /console
+        embed: true
+        title: 收付中心
+      runtime:
+        port: 8080
+        health: /healthz
+        outbound_proxy: optional
+        env:
+          - PAY_DATABASE_URL
+          - DATABASE_URL
+          - PAY_SECRET_KEY
+          - PAY_WEBHOOK_SECRET
+          - PAY_PUBLIC_BASE
+          - PAY_SANDBOX
+          - GATEWAY_URL
+          - PF_CLIENT_ID
+          - PF_CLIENT_SECRET
+      data:
+        database: pf_svc_pay
+      test:
+        command: /contract-test

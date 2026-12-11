@@ -1,0 +1,249 @@
+# Official PlatFarm Plugin Marketplace Catalog
+# Consumed by:
+#   1. Static Marketplace Web Portal (https://platfarmai.github.io/market-index/)
+#   2. `pctl market search / info / install`
+#   3. PlatFarm Admin Console -> Marketplace Tab
+
+plugins:
+  - id: svc-mesh
+    title: 零 Sidecar 智能体网格中枢 (Agent Mesh · MCP & A2A)
+    desc: 汇聚全平台微服务为受控 MCP 工具，支持专职智能体编排、Google A2A 委派、OBO 租户防越权、最大跳数/预算熔断与高危操作人工审批闸门。
+    category: AI 与知识库
+    icon: share-2
+    tags: [agent-mesh, mcp, a2a, multi-agent, hitl, guardrails, orchestration]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-mesh
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-mesh"
+
+  - id: svc-pay
+    title: 多渠道收付中心 (PayHub)
+    desc: 统一封装 Stripe、PayPal、微信支付 v3、支付宝、彩虹易支付与零配置沙箱收银台，专注收款、原路退款、打款转账与主动查单。
+    category: 支付与商业化
+    icon: credit-card
+    tags: [stripe, paypal, wxpay, alipay, epay, payment, refund, payout]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-pay
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-pay"
+
+  - id: svc-sub
+    title: SaaS 商业化套餐订阅与卡密兑换中心 (SubEngine)
+    desc: 打通底层收单 (svc-pay) 与底层钱包账本 (svc-billing) 的商业化运营层：支持多档套餐权益、周期续订、批量生成促销兑换码/VIP 卡密与防重防超发核销。
+    category: 支付与商业化
+    icon: package
+    tags: [subscription, saas, billing, redeem-code, coupon, monetization, plans]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-sub
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-sub"
+
+  - id: svc-catalog
+    title: 商品目录、阶梯锁价与原子库存预占中心 (CatalogEngine)
+    desc: 通用多租户 SKU 商品目录（实物/数字/SaaS/组合包）、零浮点微元整数定价、阶梯批量折扣、HMAC 限时锁价令牌与防超卖原子库存预占，可选直连 svc-pay 收单与 svc-io 批量导入导出。
+    category: 支付与商业化
+    icon: shopping-bag
+    tags: [catalog, sku, pricing, inventory, reservation, quote, ecommerce]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-catalog
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-catalog"
+
+  - id: svc-rag
+    title: 企业知识库与混合检索中心 (RAG Hub)
+    desc: 多租户文档智能切片、双模向量化（OpenAI/svc-ai + 零依赖本地语义哈希回退）与 BM25 × Vector RRF 混合召回引擎，免额外部署重型向量库。
+    category: AI 与知识库
+    icon: cpu
+    tags: [rag, knowledge-base, embedding, bm25, hybrid-search, ai, rrf]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-rag
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-rag"
+
+  - id: svc-scout
+    title: 外部情报侦察与资讯提纯中心 (Scout Reader & Pipelines)
+    desc: 融合 RSS/Atom/Sitemap、八爪鱼式列表→详情流水线、sinceId 增量游标、跨源内容去重、内置调度器、双层渲染与 robots.txt 合规护栏，一键输出 Clean Markdown 直通 svc-rag 与 svc-mesh。
+    category: AI 与知识库
+    icon: compass
+    tags: [reader, rss, sitemap, markdown, intelligence, rag-ingest, mcp]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-scout
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-scout"
+
+  - id: svc-realtime
+    title: 多协议长连接与实时网关 (SSE / WS / TCP / gRPC / QUIC)
+    desc: 统一多协议长连接接入网关：一套多租户 Hub 同时承载浏览器 SSE、全双工 WebSocket、原生 TCP（NDJSON/长度前缀）、gRPC 双向流与 QUIC 流，内置房间 Presence 在线状态、上行 HTTP RPC 转发、Redis Pub/Sub 跨机广播与零依赖浏览器 SDK。
+    category: 实时通信与网关
+    icon: activity
+    tags: [websocket, sse, tcp, grpc, quic, rpc, presence, realtime, pubsub, redis]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-realtime
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-realtime"
+
+  - id: svc-connect
+    title: 第三方平台连接器与共享 Token / Webhook 扇出中枢 (ConnectHub)
+    desc: 统一托管微信公众号、企业微信/微信客服、飞书/Lark 与 Discord 连接器：凭证零明文落库（托管于 svc-config）、Single-Flight 分布式共享 access_token 与单 URL 验签解密多下游扇出。
+    category: 实时通信与网关
+    icon: plug
+    tags: [connector, wechat, wecom, feishu, lark, discord, webhook, token-hub]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-connect
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-connect"
+
+  - id: svc-relay
+    title: 全渠道客户消息中转台与网页在线客服组件 (OmniRelay)
+    desc: 将微信客服 (sync_msg 游标拉取)、飞书机器人（含群话题双向桥接与卡片回调）、Discord Bot 与零依赖嵌入式网页客服挂件 (widget.js) 归一化为统一多租户会话流，支持单装独立 LiveChat 与加装 svc-connect 全渠道联动。
+    category: 实时通信与网关
+    icon: message-circle
+    tags: [omnichannel, livechat, wechat-kf, feishu, discord, customer-messaging, relay]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-relay
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-relay"
+
+  - id: svc-edge
+    title: 零 VPN 异地边缘算力反向连接器 (EdgeLink · 443 WSS)
+    desc: 参考 Kubernetes Konnectivity 与 GitHub Runner 架构的应用层反向多路复用连接器：无需虚拟网卡特权、零 UDP 打洞扫描、零局域网横向暴露，一条标准 HTTPS/WSS 443 出站长连接安全纳管校内/家宽/异地 GPU 与边缘服务。
+    category: 实时通信与网关
+    icon: radio
+    tags: [edge, connector, hybrid-cloud, wss-tunnel, gpu-worker, ollama, zero-trust]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-edge
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-edge"
+
+  - id: svc-desk
+    title: 智能客服座席与 SLA 履约工单工作台 (DeskPro · AI Copilot)
+    desc: 多租户客服路由与履约交付中枢：支持最小负载/轮询派单与原子抢单、svc-file 强制交付凭证闸门、免登访客进度追踪，并可按需联动 svc-relay 全渠道收件、svc-rag×svc-ai 智能回复草稿与 svc-pay 按比例原路退款。
+    category: 数据与效率中台
+    icon: headphones
+    tags: [helpdesk, customer-support, ticket, sla, ai-copilot, omnichannel, refund]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-desk
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-desk"
+
+  - id: svc-io
+    title: 异步批量导入导出中心 (DataIO · 联动文件管理)
+    desc: 零阻塞后台异步批量导入导出引擎，原生支持 .xlsx / Excel 防乱码 CSV / JSONL，深度联动 svc-file 预签名直传直下、错误行报告归档与 svc-realtime 实时进度推送。
+    category: 数据与效率中台
+    icon: upload-cloud
+    tags: [import, export, xlsx, csv, jsonl, async, svc-file, s3]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-io
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-io"
+
+  - id: svc-crypto
+    title: 双向接口加密与防重放隧道 (CryptoShield)
+    desc: 基于 ECDH P-256 / PSK + HKDF-SHA256 + AES-256-GCM 的全密文 API 代理隧道与密钥轮换中心，防抓包逆向、防重放攻击，目标业务服务零改代码。
+    category: 安全与风控
+    icon: shield
+    tags: [encryption, ecdh, aes-gcm, anti-replay, webcrypto, security, tunnel]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-crypto
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-crypto"
+
+  - id: svc-chain
+    title: 多链 RPC 容灾网关与区块索引底座 (ChainHub · Reorg-Safe)
+    desc: 100% 非托管多链只读 RPC 负载均衡池、纯 Go ABI 编解码与 ENS/SNS 域名解析、NFT/ERC-20 实时持仓核验及防分叉回滚 (Reorg-Safe) 合约事件监听器。
+    category: Web3 与区块链
+    icon: link
+    tags: [web3, blockchain, rpc-failover, evm, solana, ens, indexer, reorg-safe]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-chain
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-chain"
+
+  - id: svc-nftmail
+    title: NFT 身份动态路由与端到端加密邮箱 (NFTMail · E2EE)
+    desc: 资产即收件地址的 Web3 隐私信箱：发往 bayc-8888 等 NFT 身份的信件通过实时 ownerOf 自动追随最新持有人，内置持仓白名单与陌生人质押邮资防钓鱼门禁。
+    category: Web3 与区块链
+    icon: mail
+    tags: [web3, nft, email, e2ee, token-gated, anti-spam, encryption]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-nftmail
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-nftmail"
+
+  - id: svc-dex
+    title: 非托管 DEX 聚合路由与 EIP-712 链下订单簿 (DexEngine)
+    desc: 100% 非托管多链 Swap 最优路径聚合器 + 零 Gas 费 EIP-712 链下签名限价单/NFT 订单簿，服务端仅验签撮合并组装未签名原子交割 Calldata。
+    category: Web3 与区块链
+    icon: repeat
+    tags: [web3, dex, swap, eip-712, clob, orderbook, non-custodial, defai]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-dex
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-dex"
+
+  - id: svc-cms
+    title: 成员制内容管理 (CMS)
+    desc: 内置 admin / editor / author 三级角色矩阵与草稿→提审→发布→归档状态流转，支持公开内容读取与同源管理台免登嵌入。
+    category: 内容与门户
+    icon: file-text
+    tags: [cms, content, rbac, editorial, portal, blog]
+    repo: https://github.com/platfarmai/platfarm-cms
+    git_install: "git clone https://github.com/platfarmai/platfarm-cms.git && pctl install ./platfarm-cms"
+
+  - id: svc-domains
+    title: 多租户白标自定义域名与自动 TLS 证书中心 (DomainHub)
+    desc: 面向多租户 SaaS、内容门户与独立站的自定义域名引擎：支持 Cloudflare for SaaS 自动签发/续期 TLS 证书、DNS CNAME 权属校验与按访问 Host 秒级解析品牌主题及 SEO 元数据。
+    category: 内容与门户
+    icon: globe
+    tags: [domains, custom-domain, cloudflare, tls, ssl, whitelabel, multi-tenant, seo]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-domains
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-domains"
+
+  - id: svc-gitpulse
+    title: 研发效能与代码脉搏 (GitPulse)
+    desc: 定时轮询 GitHub 仓库提交、自动校验 Commit 规范、关联 Issue 修复前置周期（Lead Time），并生成 AI 中文研发日报/周报。
+    category: 研发效能
+    icon: git-branch
+    tags: [github, devops, commit, ai-digest, lead-time, engineering]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-gitpulse
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-gitpulse"
+
+  - id: svc-vision
+    title: 智能视频监控中心 (Vision NVR)
+    desc: 支持局域网 ONVIF/RTSP 摄像机自动发现接入、FFmpeg 分片录制、HLS 实时低延迟预览、移动侦测告警与 S3/MinIO 云端归档。
+    category: 物联与安防
+    icon: video
+    tags: [onvif, rtsp, ffmpeg, hls, camera, iot, minio, nvr]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-vision
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-vision"
+
+  - id: svc-seo
+    title: SEO 收录推送、服务端转化回传与单客轨迹 AI 诊断 (SEOHub & CAPI)
+    desc: 三位一体极简增长引擎：打通 IndexNow (Bing/Yandex/Naver)、Google Indexing/Sitemap、FB 卡片预热与 Google/Bing/Meta 服务端转化回传 CAPI，内置免拦截单客逐页停留回放、svc-ai 诊断、Hub/Relay 双模式与 svc-ads 智能镜像。
+    category: 营销与增长
+    icon: trending-up
+    tags: [seo, indexnow, google-indexing, capi, meta-capi, bing-uet, session-replay, ai-cro]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-seo
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-seo"
+
+  - id: svc-lottery
+    title: 每日免费抽奖与加权奖池次数中心 (LuckyWheel & Ticket Hub)
+    desc: 零重复钱包的通用活动转盘与抽奖券账本引擎：支持每日免费额度、外部奖励幂等赠券接口、crypto/rand 加权概率与限量奖品并发防超发锁，中奖自动联动 svc-billing 发放金币。
+    category: 营销与增长
+    icon: gift
+    tags: [lottery, lucky-wheel, gamification, daily-spin, tickets, growth]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-lottery
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-lottery"
+
+  - id: svc-affiliate
+    title: 推广裂变与订单分佣邀请中心 (Affiliate & Referral Hub)
+    desc: 支持专属邀请码/短链点击归因、防自邀与同 IP 24h 哈希防刷熔断、注册/首单/订单比例分佣 (bps) 与退款冷静期追回 (Clawback)，自动联动 svc-billing 发金币与 svc-lottery 发抽奖券。
+    category: 营销与增长
+    icon: users
+    tags: [affiliate, referral, commission, viral-growth, anti-fraud, clawback]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-affiliate
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-affiliate"
+
+  - id: svc-bounty
+    title: UGC 视频宣发悬赏与互动梯度发奖中心 (Creator Bounty Hub)
+    desc: 按活动签发唯一防冒领口令 (#PF-XXXXXX)、多平台视频 ID 唯一去重、合规提取公开点赞/转发指标（遇反爬挑战转截图复核），按点赞/转发里程碑差额补发固定金币与抽奖次数。
+    category: 营销与增长
+    icon: award
+    tags: [bounty, ugc, creator, tiktok, youtube, social-marketing, rewards]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-bounty
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-bounty"
+
+  - id: svc-reviews
+    title: Trustpilot 口碑评价同步、自动邀评与核验发奖中心 (ReviewHub)
+    desc: 同源毫秒级缓存评分与精选好评墙（自动输出 Schema.org AggregateRating SEO JSON-LD，免慢速外链 iframe）、订单完结自动生成邀评链接（零明文客户邮箱落库），核验真实评价自动发固定金币与抽奖次数。
+    category: 营销与增长
+    icon: star
+    tags: [trustpilot, reviews, social-proof, seo-jsonld, ecommerce, rewards]
+    repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-reviews
+    git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-reviews"
+
+  - id: svc-ads
+    title: 多站点增长归因与投放中控台 (Ads & Telemetry)
+    desc: 第一方埋点归因、会话聚合与动画回放、Google Ads 实时出价/搜索词/关键词与预算护栏直控、15 分钟自动 IP_BLOCK 防刷点盾及 AGY 智能诊断插件。
+    category: 营销与增长
+    icon: bar-chart
+    tags: [analytics, attribution, funnel, telemetry, ads, growth, google-ads, fraud-guard, session-replay]
+    repo: https://github.com/platfarmai/demos/blob/main/graduated/README.md
+    git_install: "pctl market info svc-ads"
+
+  - id: svc-plugin-echo
+    title: 最小沙箱插件样板 (Echo Starter)
+    desc: 零外部依赖的官方第三方插件参考脚手架，演示网络隔离沙箱、网关身份透传与三件套契约测试。
+    category: 开发模板
+    icon: terminal
+    tags: [starter, template, sandbox, example, sdk]
+    repo: https://github.com/platfarmai/platfarm
+    git_install: "pctl new svc-my-plugin --lang go"

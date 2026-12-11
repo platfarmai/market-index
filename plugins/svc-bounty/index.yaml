@@ -1,0 +1,179 @@
+id: svc-bounty
+title: UGC 视频宣发悬赏与互动梯度发奖中心 (Creator Bounty Hub)
+desc: 创作者发视频宣发激励引擎：按活动签发唯一防冒领专属口令 (#PF-XXXXXX)、跨平台短链/长链视频 ID 唯一去重、合规提取公开播放/点赞/转发指标（遇反爬挑战即刻转截图复核），按点赞与转发里程碑阶梯差额补发固定金币与抽奖次数。
+category: 营销与增长
+icon: award
+author: PlatFarm Official
+license: Apache-2.0
+repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-bounty
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-bounty
+tags:
+  - bounty
+  - ugc
+  - creator
+  - tiktok
+  - youtube
+  - social-marketing
+  - rewards
+highlights:
+  - 防盗视频冒领与全局去重：每位创作者领取加密随机标签 (#PF-XXXXXX) 写入视频简介，自动归一提取 YouTube/TikTok/X/FB/IG 唯一视频 ID 杜绝一稿多投
+  - 合规公开指标巡检 + 凭证复核：通过 pfnet 防 SSRF 客户端（可选联动 svc-scout）读取公开 JSON-LD/oEmbed 互动量，遇到受限页面自动转入截图人工复核
+  - 点赞/转发阶梯差额发奖：视频热度持续上涨多次复核时，依靠数据库唯一锁仅补发新跨过里程碑梯度的差额固定金币 (svc-billing) 与抽奖券 (svc-lottery)
+versions:
+  - version: 0.1.1
+    image: ghcr.io/platfarmai/svc-bounty
+    digest: sha256:55ac36800c0a2257973a3ac779764c33de774b5b0e73b6fc19c45d890fc4a8d0
+    published: 2026-12-09
+    manifest:
+      manifest: v1
+      id: svc-bounty
+      version: 0.1.1
+      lang: go
+      mount:
+        path: /api/bounty
+        strip_path: false
+        public_routes:
+          - GET /console/*
+          - GET /public/*
+      auth:
+        required: true
+        accept_service_tokens:
+          - "*"
+      permissions:
+        needs_identity: true
+        optional_calls:
+          - svc-billing:topup
+          - svc-lottery:lottery.grant
+          - svc-scout:scout.read
+          - svc-file:read
+          - svc-audit:write
+          - svc-notify:send
+      limits:
+        rate_per_minute: 600
+      roles:
+        vocabulary:
+          - name: admin
+            desc: 管理当前租户视频宣发悬赏活动、里程碑梯度配置、审核投稿与补发奖励
+          - name: reviewer
+            desc: 巡检与审核创作者宣发视频互动指标并触发里程碑差额发奖
+        bootstrap: platform-admin=admin
+      exposes:
+        scopes:
+          - name: bounty.read
+            desc: 查询视频宣发悬赏活动、投稿进度与里程碑发奖明细
+          - name: bounty.submit
+            desc: 领取防冒领专属标签、提交宣发视频与触发合规公开元数据自检
+          - name: bounty.review
+            desc: 审核视频投稿、核定互动数据并触发梯度差额发奖
+          - name: bounty.admin
+            desc: 创建、编辑、删除与启停视频宣发悬赏活动及奖励梯度
+      open_api:
+        - route: GET /api/bounty/campaigns
+          scope: bounty.read
+        - route: POST /api/bounty/campaigns
+          scope: bounty.admin
+        - route: GET /api/bounty/submissions
+          scope: bounty.read
+        - route: POST /api/bounty/submissions
+          scope: bounty.submit
+        - route: POST /api/bounty/submissions/review
+          scope: bounty.review
+      mcp_tools:
+        - name: bounty.list_campaigns
+          desc: 查询当前租户的视频宣发悬赏活动列表、防冒领标签要求及点赞/转发里程碑奖励梯度
+          route: GET /api/bounty/campaigns
+          scope: bounty.read
+          approval_required: false
+          input_schema:
+            type: object
+            properties:
+              enabled:
+                type: boolean
+                description: 可选按启用状态筛选悬赏活动
+        - name: bounty.list_submissions
+          desc: 查询当前租户下的创作者宣发视频投稿记录、互动指标来源及累计发放金币与抽奖次数
+          route: GET /api/bounty/submissions
+          scope: bounty.read
+          approval_required: false
+          input_schema:
+            type: object
+            properties:
+              campaign_code:
+                type: string
+                description: 按悬赏活动代号筛选
+              status:
+                type: string
+                enum:
+                  - pending_review
+                  - approved
+                  - rejected
+                description: 按审核状态筛选
+              platform:
+                type: string
+                enum:
+                  - youtube
+                  - tiktok
+                  - x
+                  - facebook
+                  - instagram
+                  - other
+                description: 按视频平台筛选
+              limit:
+                type: integer
+                description: 单页返回条数（默认 50，最大 200）
+        - name: bounty.review_submission
+          desc: 审核创作者宣发视频投稿并核定播放/点赞/转发数，自动按里程碑差额幂等发放固定金币（svc-billing）与抽奖次数（svc-lottery）
+          route: POST /api/bounty/submissions/review
+          scope: bounty.review
+          approval_required: true
+          input_schema:
+            type: object
+            required:
+              - sub_no
+              - status
+            properties:
+              sub_no:
+                type: string
+                description: 投稿单号（如 SUB-20261207-XXXXXXXX）
+              status:
+                type: string
+                enum:
+                  - approved
+                  - rejected
+                  - pending_review
+                description: 审核结论（approved 时自动按已达标且未发放的里程碑梯度补发金币与抽奖券）
+              views_count:
+                type: integer
+                description: 核定播放量
+              likes_count:
+                type: integer
+                description: 核定点赞数
+              shares_count:
+                type: integer
+                description: 核定转发/分享数
+              tag_verified:
+                type: boolean
+                description: 是否已核验防冒领专属标签与必带关键词
+              reject_reason:
+                type: string
+                description: 驳回原因（status=rejected 时填写）
+      admin_ui:
+        path: /console
+        embed: true
+        title: 视频宣发悬赏
+      runtime:
+        port: 8080
+        health: /healthz
+        outbound_proxy: optional
+        env:
+          - BOUNTY_DATABASE_URL
+          - DATABASE_URL
+          - JWT_PUBLIC_KEY_FILE
+          - GATEWAY_URL
+          - PF_CLIENT_ID
+          - PF_CLIENT_SECRET
+      data:
+        database: pf_svc_bounty
+        schema: svc_bounty
+      test:
+        command: /contract-test

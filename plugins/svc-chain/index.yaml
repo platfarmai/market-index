@@ -1,0 +1,177 @@
+id: svc-chain
+title: 多链 RPC 容灾网关与区块索引底座 (ChainHub · Reorg-Safe)
+desc: 100% 非托管多链只读 RPC 负载均衡池、纯 Go ABI 编解码与 ENS/SNS 域名解析、NFT/ERC-20 实时持仓核验及防分叉回滚 (Reorg-Safe) 合约事件监听器。
+category: Web3 与区块链
+icon: link
+author: PlatFarm Official
+license: Apache-2.0
+repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-chain
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-chain
+tags:
+  - web3
+  - blockchain
+  - rpc-failover
+  - evm
+  - solana
+  - ens
+  - indexer
+  - reorg-safe
+highlights:
+  - 严格非托管安全边界：服务端零私钥、零助记词，网关层硬拦截 eth_sendTransaction / personal_sign 等托管签名方法
+  - 多链 RPC 自动熔断容灾：支持 Ethereum / Base / Arbitrum / Optimism / Polygon / BSC / Solana，基于 EWMA 延迟排序与连续错误熔断自动切换健康节点
+  - 零 CGO 纯 Go ABI 与域名核验：原生封装 ownerOf / balanceOf / ENS Namehash 查询与 15 秒热点缓存，为上层插件提供毫秒级链上所有权核验
+  - Reorg-Safe 防分叉事件索引：基于安全确认块深度与父块哈希校验链自动识别区块回滚，幂等推送 confirmed / reorged 实时事件至 svc-realtime
+versions:
+  - version: 0.1.0
+    image: ghcr.io/platfarmai/svc-chain
+    digest: sha256:7cc76fa90c35620ae3799caa71eacba251239b57f9b3f10bc22fa559c706f842
+    published: 2026-12-07
+    manifest:
+      manifest: v1
+      id: svc-chain
+      version: 0.1.0
+      lang: go
+      mount:
+        path: /api/chain
+        strip_path: false
+        public_routes:
+          - GET /public/*
+      auth:
+        required: true
+        accept_service_tokens:
+          - "*"
+      permissions:
+        needs_identity: true
+        calls:
+          - svc-audit:write
+          - svc-config:read
+        optional_calls:
+          - svc-realtime:publish
+      limits:
+        rate_per_minute: 1200
+      roles:
+        vocabulary:
+          - name: admin
+            desc: 管理多链 RPC 池与监听规则
+          - name: viewer
+            desc: 查询链上状态与已确认事件
+        bootstrap: platform-admin=admin
+      exposes:
+        scopes:
+          - name: chain.read
+            desc: 链上只读查询与资产核验
+          - name: chain.watch
+            desc: 注册合约事件监听
+          - name: chain.broadcast
+            desc: 转发客户端已签名裸交易
+      open_api:
+        - route: POST /api/chain/query/owner-of
+          scope: chain.read
+        - route: POST /api/chain/query/balance
+          scope: chain.read
+        - route: POST /api/chain/query/resolve
+          scope: chain.read
+        - route: GET /api/chain/events
+          scope: chain.read
+      mcp_tools:
+        - name: chain.query_owner_of
+          desc: 非托管查询链上 NFT (ERC-721 / ERC-1155 / SPL) 当前持有者地址（支持多节点容灾与 15s 缓存）
+          route: POST /api/chain/query/owner-of
+          scope: chain.read
+          input_schema:
+            type: object
+            required:
+              - chain
+              - contract
+            properties:
+              chain:
+                type: string
+              contract:
+                type: string
+              tokenId:
+                type: string
+              tokenStandard:
+                type: string
+                enum:
+                  - erc721
+                  - erc1155
+                  - spl
+        - name: chain.query_balance
+          desc: 查询钱包在指定链上的原生代币或 ERC-20 / ERC-721 / ERC-1155 / SPL 合约资产余额
+          route: POST /api/chain/query/balance
+          scope: chain.read
+          input_schema:
+            type: object
+            required:
+              - chain
+              - address
+            properties:
+              chain:
+                type: string
+              address:
+                type: string
+              contract:
+                type: string
+              tokenId:
+                type: string
+              tokenStandard:
+                type: string
+                enum:
+                  - native
+                  - erc20
+                  - erc721
+                  - erc1155
+                  - spl
+        - name: chain.resolve_name
+          desc: 解析 ENS (.eth)、Solana (.sol)、租户域名别名或校验标准钱包地址格式
+          route: POST /api/chain/query/resolve
+          scope: chain.read
+          input_schema:
+            type: object
+            required:
+              - name
+            properties:
+              name:
+                type: string
+              chain:
+                type: string
+        - name: chain.list_events
+          desc: 查询当前租户已确认或已分叉回滚 (confirmed / reorged) 的链上合约事件索引记录
+          route: GET /api/chain/events
+          scope: chain.read
+          input_schema:
+            type: object
+            properties:
+              chain:
+                type: string
+              watcherId:
+                type: integer
+              status:
+                type: string
+                enum:
+                  - confirmed
+                  - reorged
+              page:
+                type: integer
+              perPage:
+                type: integer
+      admin_ui:
+        path: /console
+        embed: true
+        title: 多链网关与区块索引
+      runtime:
+        port: 8080
+        health: /healthz
+        outbound_proxy: optional
+        env:
+          - CHAIN_DATABASE_URL
+          - JWT_PUBLIC_KEY_FILE
+          - DATABASE_URL
+          - GATEWAY_URL
+          - PF_CLIENT_ID
+          - PF_CLIENT_SECRET
+          - CHAIN_ALLOW_LOCAL_RPC
+      data:
+        database: pf_svc_chain
+      test:
+        command: /contract-test
