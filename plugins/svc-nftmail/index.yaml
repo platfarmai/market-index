@@ -23,7 +23,7 @@ highlights:
 versions:
   - version: 0.1.1
     image: ghcr.io/platfarmai/svc-nftmail
-    digest: sha256:1f08d0d6476ea281788b439262dac2dbd01cfcb25f3eb4739a44f1d5da2722e0
+    digest: sha256:07524fe14eaa73829d283517d6962f56e1fa0258d84ea5b8e9aeaadd9fc11b77
     published: 2026-12-07
     manifest:
       manifest: v1

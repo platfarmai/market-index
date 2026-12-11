@@ -1,6 +1,6 @@
 id: svc-relay
 title: 全渠道客户消息中转台与网页在线客服组件 (OmniRelay)
-desc: 将微信客服 (sync_msg 游标拉取)、飞书机器人、Discord Bot 与零依赖嵌入式网页客服挂件 (widget.js) 归一化为统一多租户会话流，支持单装独立 LiveChat 与加装 svc-connect 全渠道联动。
+desc: 将微信客服 (sync_msg 游标拉取)、飞书机器人（含群话题双向桥接与卡片回调）、Discord Bot 与零依赖嵌入式网页客服挂件 (widget.js) 归一化为统一多租户会话流，支持单装独立 LiveChat 与加装 svc-connect 全渠道联动。
 category: 实时通信与网关
 icon: message-circle
 author: PlatFarm Official
@@ -17,12 +17,12 @@ tags:
   - relay
 highlights:
   - 单装即送嵌入式网页在线客服：一行 <script src='/api/relay/public/widget.js'> 即可为任意站点挂载 HMAC 防伪访客会话窗
-  - 全渠道归一化消息模型：加装 svc-connect 后零改代码打通微信客服游标同步、飞书与 Discord 双向收发
+  - 全渠道归一化消息模型：加装 svc-connect 后零改代码打通微信客服游标同步、飞书群话题双向桥接与交互卡片回调及 Discord 双向收发
   - 实时推送与可配置下游转发：自动联动 svc-realtime 秒级投递新消息，并支持按规则签名转发至 svc-desk 或业务服务
 versions:
   - version: 0.1.1
     image: ghcr.io/platfarmai/svc-relay
-    digest: sha256:d058227294b553baa1949bafe8887424781c5206f6f7087c1fa2559d1579040e
+    digest: sha256:aecdbc255be5f727f4b3f463977932ea852f14f91c937e9453396b2ee1e288ac
     published: 2026-12-09
     manifest:
       manifest: v1

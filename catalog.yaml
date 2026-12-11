@@ -52,7 +52,7 @@ plugins:
 
   - id: svc-scout
     title: 外部情报侦察与资讯提纯中心 (Scout Reader & Pipelines)
-    desc: 融合 RSS/Atom/Sitemap、八爪鱼式列表→详情流水线、双层渲染 (HTTP 极速正文提纯 × 可选浏览器 CDP 沙箱) 与 robots.txt 合规护栏，一键输出 Clean Markdown 直通 svc-rag 与 svc-mesh。
+    desc: 融合 RSS/Atom/Sitemap、八爪鱼式列表→详情流水线、sinceId 增量游标、跨源内容去重、内置调度器、双层渲染与 robots.txt 合规护栏，一键输出 Clean Markdown 直通 svc-rag 与 svc-mesh。
     category: AI 与知识库
     icon: compass
     tags: [reader, rss, sitemap, markdown, intelligence, rag-ingest, mcp]
@@ -79,7 +79,7 @@ plugins:
 
   - id: svc-relay
     title: 全渠道客户消息中转台与网页在线客服组件 (OmniRelay)
-    desc: 将微信客服 (sync_msg 游标拉取)、飞书机器人、Discord Bot 与零依赖嵌入式网页客服挂件 (widget.js) 归一化为统一多租户会话流，支持单装独立 LiveChat 与加装 svc-connect 全渠道联动。
+    desc: 将微信客服 (sync_msg 游标拉取)、飞书机器人（含群话题双向桥接与卡片回调）、Discord Bot 与零依赖嵌入式网页客服挂件 (widget.js) 归一化为统一多租户会话流，支持单装独立 LiveChat 与加装 svc-connect 全渠道联动。
     category: 实时通信与网关
     icon: message-circle
     tags: [omnichannel, livechat, wechat-kf, feishu, discord, customer-messaging, relay]

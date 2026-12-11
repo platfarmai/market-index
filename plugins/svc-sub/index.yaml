@@ -23,7 +23,7 @@ highlights:
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-sub
-    digest: sha256:04d69792bfd8917a66e15614466dfbb29f5896af307e6942c051ca553b30d689
+    digest: sha256:883ace1b326b8de14d4041fc697b95ddf97bc15045ed28071c974e36b53e399f
     published: 2026-12-06
     manifest:
       manifest: v1

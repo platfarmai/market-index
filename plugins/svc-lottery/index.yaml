@@ -21,7 +21,7 @@ highlights:
 versions:
   - version: 0.1.1
     image: ghcr.io/platfarmai/svc-lottery
-    digest: sha256:eb174a6ef2e7c1a04106556c9720faee14977171ec327fa99860390e4eb51ed3
+    digest: sha256:20c388c58a1b42216a644ae07b6280c8eb4e3ea93d6577f61cf3cd82675d4e5f
     published: 2026-12-09
     manifest:
       manifest: v1

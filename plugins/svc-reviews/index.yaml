@@ -21,7 +21,7 @@ highlights:
 versions:
   - version: 0.1.1
     image: ghcr.io/platfarmai/svc-reviews
-    digest: sha256:9b14b2091d7853cdb79fd537f4df75dafeb0e403210c93e9101cab152ca3bcf4
+    digest: sha256:7fbbc5c7471fa1ff4a9d0a470ed4e68e47092960dcad056d0f298c709acdd98d
     published: 2026-12-09
     manifest:
       manifest: v1
