@@ -1,6 +1,6 @@
 id: svc-ads
-title: 多站点增长归因与投放 (Ads & Telemetry)
-desc: 轻量级前端埋点采集、跨页面漏斗转化、购买事件归因、时序报表与多站点商业广告位管理插件。
+title: 多站点增长归因与投放中控台 (Ads & Telemetry)
+desc: 第一方埋点归因、会话聚合与动画回放、Google Ads 实时出价/搜索词/关键词与预算护栏直控、15 分钟自动 IP_BLOCK 防刷点盾及 AGY 智能诊断插件。
 category: 营销与增长
 icon: bar-chart
 author: PlatFarm Official
@@ -14,15 +14,19 @@ tags:
   - telemetry
   - ads
   - growth
+  - google-ads
+  - fraud-guard
+  - session-replay
 highlights:
-  - "极轻埋点脚本：一行 /api/ads/public/snippet.js 采集访问路径、页面停留性能（Web Vitals）与点击元素"
-  - "全链路转化归因：内置漏斗分析（Funnel）、用户旅程回放（Journey）与购买转化多触点归因审计"
-  - "双认证安全模型：后台配置走平台统一 JWT + admin/analyst 角色，只读数据拉取支持独立 pfads_ API Key"
+  - "极轻埋点与会话动画回放：一行 /api/ads/public/snippet.js 采集路径、Web Vitals 与滚动，支持会话聚合动画回放，并自动区分 AdBlock/Zaraz 拦截与真实站点报错"
+  - "Google Ads 实时直控与硬预算护栏：同步当日花费/展示/点击与搜索词，支持在线调出价、增删正向词/否定词，启用系列前强校验 daily_budget_cap"
+  - "自动 + 一键 IP_BLOCK 防刷点盾：14 天付费点击 IP 留痕，识别同 IP 重复零交互刷点并每 15 分钟自动写入 Google Ads 排除列表（支持白名单）"
+  - "AGY 智能诊断与双认证模型：一键联动 agent-worker 诊断 ROAS/漏斗流失，后台走平台 JWT + admin/analyst，只读分析支持独立 pfads_ API Key + 服务端 TTL 缓存"
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-ads
     digest: auto
-    published: "2026-12-04"
+    published: "2026-12-11"
     manifest:
       manifest: v1
       id: svc-ads
@@ -43,10 +47,18 @@ versions:
           - GET /v1/stats/timeseries
           - GET /v1/elements
           - GET /v1/journeys
+          - GET /v1/sessions
           - GET /v1/attribution
           - GET /v1/flow
           - GET /v1/perf
           - GET /v1/insights
+          - GET /v1/strategy
+          - GET /v1/campaigns
+          - GET /v1/spend
+          - GET /v1/change-logs
+          - GET /v1/roas
+          - GET /v1/search-terms
+          - GET /v1/fraud-guard
       auth:
         required: true
         accept_service_tokens: []
@@ -56,19 +68,23 @@ versions:
         rate_per_minute: 600
       roles:
         vocabulary:
-          - { name: admin, desc: 管理监控站点、成员授权与投放策略 }
-          - { name: analyst, desc: 查询聚合转化漏斗与流量归因报表 }
+          - { name: admin, desc: 管理监控站点、成员授权、防刷点封禁与投放策略 }
+          - { name: analyst, desc: 查询聚合转化漏斗、会话回放与流量归因报表 }
         bootstrap: platform-admin=admin
       exposes:
         scopes:
           - { name: ingest, desc: 写入埋点、性能与转化事件 }
-          - { name: read, desc: 查询站点统计与归因分析结果 }
+          - { name: read, desc: 查询站点统计、防刷点与归因分析结果 }
       runtime:
         port: 8080
         health: /healthz
         env:
           - DATABASE_URL
           - INTERNAL_TRAFFIC_IPS
+          - AI_API_BASE
+          - AI_API_KEY
+          - AI_MODEL
+          - GOOGLE_DM_CREDENTIALS
       data:
         database: pf_svc_ads
       test:

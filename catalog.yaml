@@ -231,11 +231,11 @@ plugins:
     git_install: "git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-reviews"
 
   - id: svc-ads
-    title: 多站点增长归因与投放 (Ads & Telemetry)
-    desc: 轻量级前端埋点采集、跨页面漏斗转化、购买事件归因、时序报表与多站点商业广告位管理插件。
+    title: 多站点增长归因与投放中控台 (Ads & Telemetry)
+    desc: 第一方埋点归因、会话聚合与动画回放、Google Ads 实时出价/搜索词/关键词与预算护栏直控、15 分钟自动 IP_BLOCK 防刷点盾及 AGY 智能诊断插件。
     category: 营销与增长
     icon: bar-chart
-    tags: [analytics, attribution, funnel, telemetry, ads, growth]
+    tags: [analytics, attribution, funnel, telemetry, ads, growth, google-ads, fraud-guard, session-replay]
     repo: https://github.com/platfarmai/demos/blob/main/graduated/README.md
     git_install: "pctl market info svc-ads"
 
