@@ -1,0 +1,139 @@
+id: svc-edge
+title: 零 VPN 异地边缘算力反向连接器 (EdgeLink · 443 WSS)
+desc: 参考 Kubernetes Konnectivity 与 GitHub Runner 架构的应用层反向多路复用连接器：无需虚拟网卡特权、零 UDP 打洞扫描、零局域网横向暴露，一条标准 HTTPS/WSS 443 出站长连接安全纳管校内/家宽/异地 GPU 与边缘服务。
+category: 实时通信与网关
+icon: radio
+author: PlatFarm Official
+license: Apache-2.0
+repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-edge
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-edge
+tags:
+  - edge
+  - connector
+  - hybrid-cloud
+  - wss-tunnel
+  - gpu-worker
+  - ollama
+  - zero-trust
+highlights:
+  - 零异构流量与零扫描告警：不发任何 STUN/UDP 打洞探测包、不连第三方公共中继节点，仅向自有域名发起单一标准 HTTPS/WSS 443 长连接
+  - 应用层最小权限隔离（杜绝内网横向渗透）：不建三层 TUN 虚拟网卡、免 root/NET_ADMIN 特权，仅严格转发边缘端显式绑定的本机服务端口（如 127.0.0.1:11434 Ollama）
+  - 单二进制 Hub/Agent 双模合一：内置 RTT 心跳测速、按能力标签 (capability) 自动选路负载均衡、自动剥离平台凭证防泄漏与一键吊销秒级断连
+versions:
+  - version: 0.1.0
+    image: ghcr.io/platfarmai/svc-edge
+    digest: sha256:19f711b090c4ef07c561b8d81dad046c51b56ece9113cba13437bfbc2483a142
+    published: 2026-12-07
+    manifest:
+      manifest: v1
+      id: svc-edge
+      version: 0.1.0
+      lang: go
+      mount:
+        path: /api/edge
+        strip_path: false
+        public_routes:
+          - GET /public/tunnel
+      auth:
+        required: true
+        accept_service_tokens:
+          - "*"
+      permissions:
+        needs_identity: true
+        calls:
+          - svc-audit:write
+        optional_calls:
+          - svc-realtime:publish
+          - svc-config:read
+      limits:
+        rate_per_minute: 1200
+      roles:
+        vocabulary:
+          - name: admin
+            desc: 签发/吊销边缘节点令牌与管理算力路由池
+          - name: operator
+            desc: 查看节点在线健康度与调用已授权边缘能力
+        bootstrap: platform-admin=admin
+      exposes:
+        scopes:
+          - name: edge.read
+            desc: 查询边缘算力节点与在线状态
+          - name: edge.invoke
+            desc: 通过安全反向连接调用边缘授权服务
+          - name: edge.admin
+            desc: 签发与吊销边缘节点准入令牌
+      open_api:
+        - route: GET /api/edge/nodes
+          scope: edge.read
+        - route: POST /api/edge/pool/*/invoke
+          scope: edge.invoke
+      mcp_tools:
+        - name: edge.list_nodes
+          desc: 查询当前租户下的异地边缘算力节点列表、实时在线状态、RTT 延迟与已授权能力交集
+          route: GET /api/edge/nodes
+          scope: edge.read
+          approval_required: false
+          input_schema:
+            type: object
+            properties:
+              onlineOnly:
+                type: boolean
+                description: 是否仅过滤当前在线节点
+              capability:
+                type: string
+                description: 按已就绪边缘能力名称过滤（如 ollama、vllm、vision）
+        - name: edge.invoke_capability
+          desc: 通过单向加密反向 WebSocket 隧道按最低 RTT 路由调用当前租户已授权的边缘算力服务（外部边缘执行，强制触发 svc-mesh 人工审批闸门）
+          route: POST /api/edge/pool/:capability/invoke
+          scope: edge.invoke
+          approval_required: true
+          input_schema:
+            type: object
+            required:
+              - capability
+            properties:
+              capability:
+                type: string
+                description: 边缘能力池名称（如 ollama、vllm、vision）
+              method:
+                type: string
+                enum:
+                  - GET
+                  - POST
+                  - PUT
+                  - PATCH
+                  - DELETE
+                description: 转发 HTTP 方法（默认 POST）
+              path:
+                type: string
+                description: 目标边缘服务子路径（如 /v1/models 或 /api/generate）
+              query:
+                type: string
+                description: 可选 URL 查询参数串
+              headers:
+                type: object
+                description: 可选业务请求头（平台 JWT 会被强制剥离）
+              body:
+                type: object
+                description: 可选 JSON 请求体
+              timeoutMs:
+                type: integer
+                description: 超时时间毫秒（默认 30000）
+      admin_ui:
+        path: /console
+        embed: true
+        title: 异地边缘算力连接器
+      runtime:
+        port: 8080
+        health: /healthz
+        env:
+          - EDGE_DATABASE_URL
+          - DATABASE_URL
+          - JWT_PUBLIC_KEY_FILE
+          - GATEWAY_URL
+          - PF_CLIENT_ID
+          - PF_CLIENT_SECRET
+      data:
+        database: pf_svc_edge
+      test:
+        command: /contract-test

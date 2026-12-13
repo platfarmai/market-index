@@ -1,0 +1,142 @@
+id: svc-io
+title: 异步批量导入导出中心 (DataIO · 联动文件管理)
+desc: 统一异步数据与文件出入流转管道 (Source → Transform/Mask → Sink)：原生支持 .xlsx / 防乱码 CSV / JSONL 批量导入导出、字段级合规脱敏、多文件异步打包 .zip 与外部 URL 离线转存 svc-file。
+category: 数据与效率中台
+icon: upload-cloud
+author: PlatFarm Official
+license: Apache-2.0
+repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-io
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-io
+tags:
+  - import
+  - export
+  - xlsx
+  - csv
+  - jsonl
+  - async
+  - svc-file
+  - s3
+highlights:
+  - 四位一体异步流转管道：同时覆盖『表格批量导入导出 + 敏感字段自动脱敏 (手机/邮箱/密钥) + 多文件流式打包 .zip + 防 SSRF 外部 URL 离线抓取转存』
+  - 深度联动 svc-file (S3/MinIO)：成品文件与批量压缩包自动经预签名归档；导入存在非法行时自动生成可下载的『失败行明细报告 CSV』
+  - 零 CGO 原生多格式编解码：纯 Go 标准库实现真实 OpenXML .xlsx 读写（兼容 sharedStrings）、带 UTF-8 BOM 防乱码 CSV（含防公式注入转义）与流式 JSONL
+  - 自动暴露 4 个标准 MCP 工具供 svc-mesh 智能体异步生成数据报表或归档附件，并通过 svc-realtime 毫秒级推送任务进度
+versions:
+  - version: 0.1.0
+    image: ghcr.io/platfarmai/svc-io
+    digest: sha256:7f1393d64f6781d6f87bd5a68083a8e2c8db77c25473c6d86ca2cf8debd0bb3e
+    published: 2026-12-07
+    manifest:
+      manifest: v1
+      id: svc-io
+      version: 0.1.0
+      lang: go
+      mount:
+        path: /api/io
+        strip_path: false
+      auth:
+        required: true
+        accept_service_tokens:
+          - "*"
+      permissions:
+        needs_identity: true
+        calls:
+          - svc-file:read
+          - svc-file:write
+          - svc-audit:write
+        optional_calls:
+          - svc-realtime:publish
+      limits:
+        rate_per_minute: 600
+      roles:
+        vocabulary:
+          - name: admin
+            desc: 管理导入导出字段校验模板与查看全租户异步任务
+        bootstrap: platform-admin=admin
+      exposes:
+        scopes:
+          - name: io.read
+            desc: 查询异步导入导出任务进度与获取成品文件下载链接
+          - name: io.write
+            desc: 提交异步批量导入或数据导出任务
+      open_api:
+        - route: POST /api/io/exports
+          scope: io.write
+        - route: POST /api/io/imports
+          scope: io.write
+        - route: POST /api/io/archives
+          scope: io.write
+        - route: POST /api/io/fetch-url
+          scope: io.write
+      mcp_tools:
+        - name: io.create_export
+          desc: 异步导出业务数据（支持字段级动态脱敏）为原生 Excel (.xlsx) 或 CSV 并归档至 svc-file 文件中心
+          route: POST /api/io/exports
+          scope: io.write
+          input_schema:
+            type: object
+            properties:
+              profileCode:
+                type: string
+              format:
+                type: string
+                enum:
+                  - xlsx
+                  - csv
+                  - jsonl
+              sourcePath:
+                type: string
+              filename:
+                type: string
+        - name: io.create_archive
+          desc: 将多个 svc-file 文件 ID 异步流式打包为单个 .zip 压缩包并归档回 svc-file
+          route: POST /api/io/archives
+          scope: io.write
+          input_schema:
+            type: object
+            required:
+              - fileIds
+            properties:
+              fileIds:
+                type: array
+                items:
+                  type: integer
+              archiveName:
+                type: string
+        - name: io.fetch_remote_url
+          desc: 异步离线拉取外部公网 URL 资源并安全转存至 svc-file 对象存储（内置防 SSRF 保护）
+          route: POST /api/io/fetch-url
+          scope: io.write
+          input_schema:
+            type: object
+            required:
+              - sourceUrl
+            properties:
+              sourceUrl:
+                type: string
+              filename:
+                type: string
+        - name: io.list_tasks
+          desc: 查询当前租户异步导入导出、ZIP 归档与离线拉取任务实时进度与结果文件 ID
+          route: GET /api/io/tasks
+          scope: io.read
+      admin_ui:
+        path: /console
+        embed: true
+        title: 导入导出
+      runtime:
+        port: 8080
+        health: /healthz
+        env:
+          - IO_DATABASE_URL
+          - DATABASE_URL
+          - GATEWAY_URL
+          - S3_INTERNAL_ENDPOINT
+          - IO_ALLOW_PRIVATE_FETCH
+          - PF_CLIENT_ID
+          - PF_CLIENT_SECRET
+          - PF_OUTBOUND_PROXY
+      data:
+        database: pf_svc_io
+      test:
+        command: /contract-test

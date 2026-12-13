@@ -1,0 +1,100 @@
+id: svc-sub
+title: SaaS 商业化套餐订阅与卡密兑换中心 (SubEngine)
+desc: 打通底层收单 (svc-pay) 与底层钱包账本 (svc-billing) 的商业化运营层：支持多档套餐权益、周期续订、批量生成促销兑换码/VIP 卡密与防重防超发核销。
+category: 支付与商业化
+icon: package
+author: PlatFarm Official
+license: Apache-2.0
+repo: https://github.com/platfarmai/demos/tree/main/incubating/svc-sub
+git_install: git clone https://github.com/platfarmai/demos.git && pctl install ./demos/incubating/svc-sub
+tags:
+  - subscription
+  - saas
+  - billing
+  - redeem-code
+  - coupon
+  - monetization
+  - plans
+highlights:
+  - 开箱即用的商业化闭环：内置 Free / Pro / Team 套餐阶梯配置，下单自动联动 svc-pay 收单，到账自动调用 svc-billing 发放周期额度
+  - 事务级防双发与到期叠加：支付回调与管理台确认均采用 CAS 行状态跃迁 + 全局幂等键，未到期续订自动顺延周期绝不吞时长
+  - 批量制卡与卡密兑换引擎：支持一键批量生成 PF-XXXX-XXXX 促销码/激活码，单租户唯一约束 + 使用次数原子扣减杜绝刷码
+  - 内置 4-Tab 全栈管理与在线卡密核销工作台
+versions:
+  - version: 0.1.0
+    image: ghcr.io/platfarmai/svc-sub
+    digest: sha256:883ace1b326b8de14d4041fc697b95ddf97bc15045ed28071c974e36b53e399f
+    published: 2026-12-06
+    manifest:
+      manifest: v1
+      id: svc-sub
+      version: 0.1.0
+      lang: go
+      mount:
+        path: /api/sub
+        strip_path: false
+        public_routes:
+          - GET /public/plans
+          - POST /webhook/pay
+      auth:
+        required: true
+        accept_service_tokens:
+          - "*"
+      permissions:
+        needs_identity: true
+        calls:
+          - svc-billing:read
+          - svc-billing:topup
+          - svc-billing:charge
+          - svc-audit:write
+        optional_calls:
+          - svc-pay:pay.order.write
+          - svc-realtime:publish
+      limits:
+        rate_per_minute: 1200
+      roles:
+        vocabulary:
+          - name: admin
+            desc: 管理商业化套餐、订单确认与批量制卡核销
+        bootstrap: platform-admin=admin
+      exposes:
+        scopes:
+          - name: sub.read
+            desc: 查询租户当前套餐权益与配额
+          - name: sub.write
+            desc: 创建订阅订单与兑换卡密
+      mcp_tools:
+        - name: sub.current_entitlement
+          desc: 查询当前租户生效中的商业化套餐等级、到期时间、席位与额度余额
+          route: GET /api/sub/current
+          scope: sub.read
+        - name: sub.redeem_code
+          desc: 为当前租户核销促销兑换码或 VIP 激活卡密
+          route: POST /api/sub/redeem
+          scope: sub.write
+          input_schema:
+            type: object
+            required:
+              - code
+            properties:
+              code:
+                type: string
+      admin_ui:
+        path: /console
+        embed: true
+        title: 套餐与订阅
+      runtime:
+        port: 8080
+        health: /healthz
+        env:
+          - SUB_DATABASE_URL
+          - DATABASE_URL
+          - SUB_WEBHOOK_SECRET
+          - PAY_WEBHOOK_SECRET
+          - GATEWAY_URL
+          - PF_CLIENT_ID
+          - PF_CLIENT_SECRET
+      data:
+        database: pf_svc_sub
+      test:
+        command: /contract-test

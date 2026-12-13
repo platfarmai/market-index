@@ -1,0 +1,42 @@
+id: svc-plugin-echo
+title: 最小沙箱插件样板 (Echo Starter)
+desc: 零外部依赖的官方第三方插件参考脚手架，演示网络隔离沙箱、网关身份透传与三件套契约测试。
+category: 开发模板
+icon: terminal
+author: PlatFarm Official
+license: MIT
+repo: https://github.com/platfarmai/platfarm
+git_install: "pctl new svc-my-plugin --lang go"
+tags:
+  - starter
+  - template
+  - sandbox
+  - example
+  - sdk
+highlights:
+  - "🟢 绿色权限评级样板：不申请跨服务调用、不申请公网出站，运行在独立 net-plugin-* 网络隔离沙箱中"
+  - "多语言脚手架起点：配合 pctl new <svc-id> --lang go|rust|py|php 5 分钟生成你自己的可上架插件"
+versions:
+  - version: 0.1.0
+    image: ghcr.io/platfarmai/plugin-echo
+    digest: auto
+    published: "2026-09-15"
+    manifest:
+      manifest: v1
+      id: svc-plugin-echo
+      version: 0.1.0
+      trust: third-party
+      mount:
+        path: /api/echo
+        strip_path: false
+        public_routes:
+          - GET /public/*
+      auth:
+        required: true
+      permissions:
+        needs_identity: true
+      limits:
+        rate_per_minute: 60
+      runtime:
+        port: 8080
+        health: /healthz
