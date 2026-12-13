@@ -232,7 +232,7 @@ plugins:
 
   - id: svc-ads
     title: 多站点增长归因与投放中控台 (Ads & Telemetry)
-    desc: 第一方埋点归因、会话聚合与动画回放、Google Ads 实时出价/搜索词/关键词与预算护栏直控、15 分钟自动 IP_BLOCK 防刷点盾及 AGY 智能诊断插件。
+    desc: 第一方埋点归因、多站点汇总看板、会话聚合与动画回放、Google Ads 实时出价/质量得分/展示份额/搜索词与预算护栏直控、IP_BLOCK 防刷点盾，以及 6 小时飞书交互卡片定时汇报与三层反幻觉 AI 投流诊断插件。
     category: 营销与增长
     icon: bar-chart
     tags: [analytics, attribution, funnel, telemetry, ads, growth, google-ads, fraud-guard, session-replay]

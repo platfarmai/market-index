@@ -1,6 +1,6 @@
 id: svc-ads
 title: 多站点增长归因与投放中控台 (Ads & Telemetry)
-desc: 第一方埋点归因、会话聚合与动画回放、Google Ads 实时出价/搜索词/关键词与预算护栏直控、15 分钟自动 IP_BLOCK 防刷点盾及 AGY 智能诊断插件。
+desc: 第一方埋点归因、多站点汇总看板、会话聚合与动画回放、Google Ads 实时出价/质量得分/展示份额/搜索词与预算护栏直控、IP_BLOCK 防刷点盾，以及 6 小时飞书交互卡片定时汇报与三层反幻觉 AI 投流诊断插件。
 category: 营销与增长
 icon: bar-chart
 author: PlatFarm Official
@@ -18,15 +18,16 @@ tags:
   - fraud-guard
   - session-replay
 highlights:
-  - "极轻埋点与会话动画回放：一行 /api/ads/public/snippet.js 采集路径、Web Vitals 与滚动，支持会话聚合动画回放，并自动区分 AdBlock/Zaraz 拦截与真实站点报错"
-  - "Google Ads 实时直控与硬预算护栏：同步当日花费/展示/点击与搜索词，支持在线调出价、增删正向词/否定词，启用系列前强校验 daily_budget_cap"
-  - "自动 + 一键 IP_BLOCK 防刷点盾：14 天付费点击 IP 留痕，识别同 IP 重复零交互刷点并每 15 分钟自动写入 Google Ads 排除列表（支持白名单）"
-  - "AGY 智能诊断与双认证模型：一键联动 agent-worker 诊断 ROAS/漏斗流失，后台走平台 JWT + admin/analyst，只读分析支持独立 pfads_ API Key + 服务端 TTL 缓存"
+  - "多站点总览与飞书 6h 签名卡片汇报：提供 /api/ads/portfolio 跨币种汇总看板，支持 6h/日/周/月定时推送 HMAC-SHA256 签名飞书交互卡片，并在指定整点（如 0/12 点）自动附带三层反幻觉校验的投流建议"
+  - "极轻埋点与会话动画回放：一行 /api/ads/public/snippet.js 采集路径、Web Vitals、滚动与 engaged_human 信号，支持会话聚合动画回放，并自动区分 AdBlock/Zaraz 拦截与真实站点报错"
+  - "Google Ads 实时直控与硬预算护栏：同步当日花费/展示/点击、质量得分、展示份额与搜索词，支持在线调出价、增删正向词/否定词，启用系列前强校验 daily_budget_cap"
+  - "自动 + 一键 IP_BLOCK 防刷点盾：14 天付费点击 IP 留痕，识别同 IP 重复与首击低版本 Chrome 零交互刷点并每 15 分钟自动写入 Google Ads 排除列表（支持白名单）"
+  - "AGY 智能诊断与双认证模型：内置业务档案注入、24h/累计 IP 拆分、小样本保护与确定性输出过滤，后台走平台 JWT + admin/analyst，只读分析支持独立 pfads_ API Key + 服务端 TTL 缓存"
 versions:
   - version: 0.1.0
     image: ghcr.io/platfarmai/svc-ads
     digest: auto
-    published: "2026-12-11"
+    published: "2026-12-14"
     manifest:
       manifest: v1
       id: svc-ads
@@ -81,6 +82,7 @@ versions:
         env:
           - DATABASE_URL
           - INTERNAL_TRAFFIC_IPS
+          - ADS_TRUSTED_PROXY_IPS
           - AI_API_BASE
           - AI_API_KEY
           - AI_MODEL
